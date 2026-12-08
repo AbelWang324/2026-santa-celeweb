@@ -102,34 +102,34 @@ class Cabin {
       const faceCount = Math.max(2, Math.round(count * size[u] * size[v] / area));
       const across = Math.max(1, Math.round(Math.sqrt(faceCount * size[u] / size[v])));
       const down = Math.ceil(faceCount / across);
-      const sigma = Math.sqrt(size[u] * size[v] / faceCount) * 0.62;
+      const sigma = Math.sqrt(size[u] * size[v] / faceCount) * 0.98;
       const rotation: Rotation = axis === 0 ? [0, Math.SQRT1_2, 0, Math.SQRT1_2]
         : axis === 1 ? [Math.SQRT1_2, 0, 0, Math.SQRT1_2] : upright;
       const radii: Vec3 = surface === 'wood' && axis !== 0
-        ? [sigma * 1.43, sigma * 0.72, sigma * 0.19] : [sigma, sigma * 0.94, sigma * 0.22];
+        ? [sigma * 1.28, sigma * 0.96, sigma * 0.24] : [sigma * 1.06, sigma * 1.02, sigma * 0.24];
       for (const sign of [-1, 1]) {
         const normal: Vec3 = [0, 0, 0];
         normal[axis] = sign;
         const worldNormal: Vec3 = this.turn ? [normal[2], normal[1], -normal[0]] : normal;
         for (let i = 0; i < across * down; i++) {
           const point = [...center] as Vec3;
-          const du = ((i % across + this.range(0.05, 0.95)) / across - 0.5) * size[u];
-          const dv = ((Math.floor(i / across) + this.range(0.05, 0.95)) / down - 0.5) * size[v];
+          const du = ((i % across + this.range(0.22, 0.78)) / across - 0.5) * size[u];
+          const dv = ((Math.floor(i / across) + this.range(0.22, 0.78)) / down - 0.5) * size[v];
           const rim = Math.max(0, bevel - Math.min(size[u] / 2 - Math.abs(du), size[v] / 2 - Math.abs(dv)));
-          point[axis] += sign * (size[axis] * 0.5 - rim * 0.65 + this.range(-0.005, 0.005));
+          point[axis] += sign * (size[axis] * 0.5 - rim * 0.65 + this.range(-0.004, 0.004));
           point[u] += du;
           point[v] += dv;
           const base = typeof color === 'function' ? color(point) : color;
-          this.splat(point, radii, rotation, this.paint(this.space(point), worldNormal, base, surface), 0.97);
+          this.splat(point, radii, rotation, this.paint(this.space(point), worldNormal, base, surface), 0.99);
         }
       }
     }
   }
 
   ellipsoid(center: Vec3, size: Vec3, color: Vec3, count: number, surface: Surface = 'plain') {
-    const sigma = Math.sqrt((size[0] * size[1] + size[0] * size[2] + size[1] * size[2]) * 4 / count) * 0.76;
+    const sigma = Math.sqrt((size[0] * size[1] + size[0] * size[2] + size[1] * size[2]) * 4 / count) * 1.15;
     for (let i = 0; i < count; i++) {
-      const y = 1 - 2 * (i + this.random() * 0.65) / count;
+      const y = 1 - 2 * (i + this.random() * 0.5) / count;
       const angle = i * 2.39996323;
       const ring = Math.sqrt(1 - y * y);
       const normal: Vec3 = [Math.cos(angle) * ring, y, Math.sin(angle) * ring];
@@ -137,15 +137,15 @@ class Cabin {
       const [x, , z] = normal;
       const rotation = normalizedRotation(-y, x, 0, 1 + z);
       const worldNormal: Vec3 = this.turn ? [z, y, -x] : normal;
-      this.splat(point, [sigma, sigma, sigma * 0.28], rotation,
-        this.paint(this.space(point), worldNormal, color, surface), 0.94);
+      this.splat(point, [sigma, sigma, sigma * 0.3], rotation,
+        this.paint(this.space(point), worldNormal, color, surface), 0.98);
     }
   }
 
   cylinder(center: Vec3, radius: number, height: number, color: Vec3, count: number,
     profile = (_height: number) => 1, surface: Surface = 'plain', lid = true) {
     const sides = Math.floor(count * (lid ? 0.73 : 1));
-    const sigma = Math.sqrt(TAU * radius * height / sides) * 0.69;
+    const sigma = Math.sqrt(TAU * radius * height / sides) * 1.06;
     for (let i = 0; i < sides; i++) {
       const h = (i + this.random()) / sides;
       const angle = i * 2.39996323;
@@ -154,12 +154,12 @@ class Cabin {
       const r = radius * profile(h);
       const point: Vec3 = [center[0] + r * dx, center[1] + (h - 0.5) * height, center[2] + r * dz];
       const normal: Vec3 = this.turn ? [dz, 0, -dx] : [dx, 0, dz];
-      this.splat(point, [sigma, sigma, sigma * 0.26], azimuth(Math.PI / 2 - angle),
-        this.paint(this.space(point), normal, color, surface), 0.98);
+      this.splat(point, [sigma, sigma, sigma * 0.28], azimuth(Math.PI / 2 - angle),
+        this.paint(this.space(point), normal, color, surface), 0.99);
     }
     if (!lid) return;
     const topRadius = radius * profile(1);
-    const capSigma = topRadius / Math.sqrt(count - sides);
+    const capSigma = topRadius / Math.sqrt(Math.max(1, count - sides)) * 1.38;
     for (let i = sides; i < count; i++) {
       const r = topRadius * Math.sqrt((i - sides + this.random()) / (count - sides));
       const angle = i * 2.39996323;
@@ -433,9 +433,9 @@ function tree(cabin: Cabin) {
         const twig = angle + spread * 4 + cabin.range(-0.6, 0.6);
         const normal: Vec3 = [Math.cos(twig) * 0.7, 0.63, Math.sin(twig) * 0.7];
         const base = mix([33, 54, 32], [89, 113, 62], cabin.range(0, t * 0.83));
-        const radii: Vec3 = [cabin.range(0.033, 0.087), cabin.range(0.011, 0.022), 0.013];
+        const radii: Vec3 = [cabin.range(0.046, 0.108), cabin.range(0.019, 0.034), 0.018];
         cabin.splat([px, h, pz], radii, needleRotation(normal[0], cabin.range(-0.14, 0.45), normal[2]),
-          cabin.paint([px, h, pz], normal, base, 'plain'), 0.91);
+          cabin.paint([px, h, pz], normal, base, 'plain'), 0.97);
       }
     }
   }
