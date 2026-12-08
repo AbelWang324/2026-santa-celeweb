@@ -1,0 +1,594 @@
+.winter-gazette {
+  --wg-paper: #EFECE4;
+  --wg-ink: #111111;
+  --wg-serif: Georgia, "Times New Roman", serif;
+  --wg-mono: "Courier New", ui-monospace, monospace;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 23px clamp(15px, 4vw, 64px) 34px;
+  background: var(--wg-paper);
+  color: var(--wg-ink);
+  font-family: var(--wg-serif);
+  color-scheme: light;
+}
+
+.winter-gazette[data-inverted="true"] {
+  --wg-paper: #111111;
+  --wg-ink: #EFECE4;
+  color-scheme: dark;
+}
+
+.winter-gazette ::selection {
+  color: var(--wg-paper);
+  background: var(--wg-ink);
+}
+
+.winter-gazette button,
+.winter-gazette a {
+  color: inherit;
+  cursor: pointer;
+}
+
+.winter-gazette button {
+  border: 0;
+  background: none;
+  font: inherit;
+  text-transform: inherit;
+}
+
+.winter-gazette :focus-visible {
+  outline: 2px dashed var(--wg-ink);
+  outline-offset: 3px;
+}
+
+.wg-newspaper {
+  max-width: 1440px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.wg-meta,
+.wg-tabs,
+.wg-kicker,
+.wg-caption,
+.wg-plate-label,
+.wg-snow-coordinates,
+.wg-contents,
+.wg-dispatch-button,
+.winter-gazette fieldset,
+.wg-fields,
+.wg-upload,
+.winter-gazette .wg-action {
+  font: 700 12px/1.25 var(--wg-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+.wg-meta {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 14px clamp(12px, 2.4vw, 38px);
+  min-height: 40px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--wg-ink);
+}
+
+.wg-meta a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wg-meta a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wg-meta time {
+  white-space: nowrap;
+}
+
+.wg-meta-controls {
+  display: flex;
+  gap: 5px;
+}
+
+.wg-meta-controls button {
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 1px solid var(--wg-ink);
+  white-space: nowrap;
+}
+
+.wg-meta-controls button:is(:hover, [aria-pressed="true"]),
+.wg-screen-controls button:is(:hover, [aria-pressed="true"]),
+.wg-plate-picker button:is(:hover, [aria-pressed="true"]) {
+  color: var(--wg-paper);
+  background: var(--wg-ink);
+}
+
+.wg-masthead {
+  margin: 0;
+  padding: 0.075em 0 0.125em;
+  border-bottom: 6px double var(--wg-ink);
+  font-size: 8.05cqw;
+  font-weight: 700;
+  font-stretch: condensed;
+  line-height: 0.98;
+  letter-spacing: -0.052em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.wg-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--wg-ink);
+}
+
+.wg-tabs button {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.85em;
+  padding: 11px 9px 10px;
+  border-right: 1px solid var(--wg-ink);
+  text-align: left;
+}
+
+.wg-tabs button:last-child {
+  border-right: 0;
+}
+
+.wg-tabs button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.wg-tabs button[aria-selected="true"] {
+  color: var(--wg-paper);
+  background: var(--wg-ink);
+}
+
+.wg-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 2.35vw, 34px);
+  padding: clamp(14px, 2vw, 25px) 0 20px;
+  border-bottom: 4px double var(--wg-ink);
+}
+
+.wg-figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.wg-plate {
+  border: 1px solid var(--wg-ink);
+}
+
+.wg-lens-stage,
+.wg-snow-stage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+
+.wg-lens-stage {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.wg-lens-stage canvas,
+.wg-proof canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wg-overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wg-plate-label,
+.wg-snow-coordinates {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wg-plate-label {
+  top: clamp(6px, 1.1vw, 15px);
+  left: clamp(6px, 1.1vw, 15px);
+  padding: 6px 9px 5px;
+  color: var(--wg-paper);
+  background: var(--wg-ink);
+}
+
+.wg-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--wg-ink);
+  font-size: 11px;
+}
+
+.wg-screen-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(7px, 1.3vw, 19px);
+  padding-top: 10px;
+}
+
+.winter-gazette fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.winter-gazette legend {
+  padding: 0 0 4px;
+  font-size: 10px;
+}
+
+.wg-screen-controls button,
+.wg-plate-picker button {
+  min-height: 33px;
+  padding: 3px 7px;
+  border: 1px solid var(--wg-ink);
+  font-size: 11px;
+}
+
+.wg-screen-controls button + button {
+  border-left: 0;
+}
+
+.wg-column {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding-left: clamp(14px, 2.35vw, 34px);
+  border-left: 1px solid var(--wg-ink);
+}
+
+.wg-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 12px;
+  margin: 1px 0 10px;
+}
+
+.wg-column-title {
+  margin: 0;
+  font-size: clamp(33px, 4.95cqw, 73px);
+  line-height: 0.91;
+  letter-spacing: -0.07em;
+  text-transform: uppercase;
+}
+
+.wg-front .wg-column-title {
+  font-size: clamp(27px, 4.43cqw, 66px);
+  white-space: nowrap;
+}
+
+.wg-lead {
+  max-width: 31ch;
+  margin: 17px 0 22px;
+  font-size: clamp(16px, 1.52cqw, 22px);
+  line-height: 1.36;
+}
+
+.wg-contents,
+.wg-dispatches {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--wg-ink);
+  list-style: none;
+}
+
+.wg-contents li,
+.wg-dispatches li {
+  border-bottom: 1px solid var(--wg-ink);
+}
+
+.wg-contents button {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 0;
+  font-size: clamp(10px, 1cqw, 13px);
+  text-align: left;
+}
+
+.wg-contents button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.wg-leader {
+  min-width: 6px;
+  flex: 1;
+  border-bottom: 1px dotted var(--wg-ink);
+}
+
+.winter-gazette .wg-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 47px;
+  padding: 10px 14px;
+  border: 1px solid var(--wg-ink);
+  color: var(--wg-paper);
+  background: var(--wg-ink);
+  text-align: left;
+}
+
+.winter-gazette .wg-action:hover {
+  color: var(--wg-ink);
+  background: var(--wg-paper);
+}
+
+.winter-gazette .wg-action:disabled {
+  cursor: wait;
+}
+
+.wg-action span[aria-hidden] {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.wg-front .wg-action {
+  margin-top: 19px;
+}
+
+.wg-snow-stage {
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.wg-snow-stage:active {
+  cursor: grabbing;
+}
+
+.wg-snow-type {
+  font-size: 8.25cqw;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.085em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.wg-snow-coordinates {
+  right: 10px;
+  bottom: 10px;
+  padding: 4px;
+  background: var(--wg-paper);
+  text-align: right;
+}
+
+.wg-radio .wg-column-title {
+  margin-bottom: 19px;
+}
+
+.winter-gazette .wg-dispatch-button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 7px 10px;
+  width: 100%;
+  padding: 9px 3px 4px;
+  text-align: left;
+  font-size: 11px;
+}
+
+.wg-dispatch-button strong {
+  font-family: var(--wg-serif);
+  font-size: clamp(15px, 1.72cqw, 22px);
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+
+.wg-dispatch-button span:last-child {
+  white-space: nowrap;
+}
+
+.wg-dispatch-button:hover span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wg-dispatches p {
+  margin: 0;
+  padding: 2px 3px 11px;
+  font-size: clamp(15px, 1.48cqw, 19px);
+  line-height: 1.35;
+}
+
+.wg-typesetter {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+
+.wg-composer {
+  min-width: 0;
+}
+
+.wg-composer .wg-column-title {
+  margin-bottom: 17px;
+}
+
+.wg-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  padding: 13px 0;
+  border-top: 1px solid var(--wg-ink);
+}
+
+.wg-fields label {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.wg-fields label:first-child,
+.wg-note {
+  grid-column: 1 / -1;
+}
+
+.wg-fields input,
+.wg-fields textarea {
+  width: 100%;
+  min-height: 39px;
+  padding: 8px 9px;
+  border: 1px solid var(--wg-ink);
+  border-radius: 0;
+  background: var(--wg-paper);
+  color: var(--wg-ink);
+  font: 16px/1.32 var(--wg-serif);
+}
+
+.wg-fields textarea {
+  resize: vertical;
+}
+
+.winter-gazette .wg-plate-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 10px;
+}
+
+.wg-photo-option {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wg-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 33px;
+  margin-bottom: 13px;
+  padding: 3px 9px;
+  border: 1px solid var(--wg-ink);
+  cursor: pointer;
+}
+
+.wg-upload:hover {
+  color: var(--wg-paper);
+  background: var(--wg-ink);
+}
+
+.wg-upload:focus-within {
+  outline: 2px dashed var(--wg-ink);
+  outline-offset: 3px;
+}
+
+.wg-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.wg-composer .wg-action {
+  margin-top: 13px;
+}
+
+.wg-proof {
+  padding-left: clamp(14px, 2.35vw, 34px);
+  border-left: 1px solid var(--wg-ink);
+}
+
+.wg-proof-frame {
+  border: 1px solid var(--wg-ink);
+}
+
+.wg-status {
+  margin: 7px 0;
+  font: 700 12px/1.4 var(--wg-mono);
+}
+
+@media (max-width: 730px) {
+  .winter-gazette {
+    padding-top: 13px;
+  }
+
+  .wg-meta {
+    grid-template-columns: 1fr auto;
+    column-gap: 10px;
+    row-gap: 6px;
+  }
+
+  .wg-edition {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .wg-meta time {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+
+  .wg-tabs {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .wg-tabs button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px;
+  }
+
+  .wg-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .wg-column,
+  .wg-proof {
+    padding: 13px 0 0;
+    border-top: 1px solid var(--wg-ink);
+    border-left: 0;
+  }
+
+  .wg-column-title,
+  .wg-front .wg-column-title {
+    font-size: clamp(38px, 10cqw, 64px);
+  }
+
+  .wg-snow-type {
+    font-size: 13cqw;
+  }
+}
+
+@media (max-width: 370px) {
+  .wg-meta,
+  .wg-caption {
+    font-size: 10px;
+    letter-spacing: 0.025em;
+  }
+}
