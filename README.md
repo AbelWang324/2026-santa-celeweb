@@ -1,11 +1,11 @@
 # SANTA // Interactive Christmas Web Exhibition
 
 一组跳脱传统“大红大绿”刻板印象的**高审美、强交互圣诞主题 Web 实验展厅**。  
-项目既包含 **8 套差异化策划总案与概念效果图**，也内置了已可直接在浏览器体验的 **4 套独立互动原型**（通过统一展厅入口一键切换）。
+项目既包含 **13 套差异化策划总案与视觉概念稿**，也内置了已可直接在浏览器体验的 **7 套独立互动原型**（通过统一展厅入口一键切换）。
 
 ---
 
-## 已上线的 4 套交互原型
+## 已上线的 7 套交互原型
 
 ### 1. 方案 2 · 零下二十度实验室（`NORTH POLE ARCHIVE '94`）
 路由：`/#/archive94`
@@ -65,6 +65,45 @@
 
 ---
 
+### 5. 方案 10 · 建筑留白雪境（`SILENT MONOLITH // 24.12`）
+路由：`/#/silent-monolith`
+
+![SILENT MONOLITH // 24.12](./public/concepts/10-silent-monolith.svg)
+
+- **视觉气质**：纯白美术馆折纸石膏雕塑 × 安藤忠雄斜射单色光影，极致克制的纯黑白灰建筑留白。
+- **核心玩法**：
+  - 实时 WebGL 软阴影雕塑（移动端无缝 Canvas 兜底），拖动底部 `09:00 — 23:59` 冬至日光时间标尺与预设时段（`DAWN / NOON / DUSK / MIDNIGHT`）实时旋转超长建筑投影并平滑过渡至午夜逆光剪影；
+  - 轻掠几何折面触发微幅动态呼吸与 Web Audio 极简玻璃/钢琴泛音；
+  - **`EMBOSS CARD`**：定制并导出 **1200×1600** 厚棉纸无色盲压（Blind Deboss）电子贺卡 PNG。
+
+---
+
+### 6. 方案 11 · 半调墨印圣诞报（`THE WINTER GAZETTE`）
+路由：`/#/winter-gazette`
+
+![THE WINTER GAZETTE](./public/concepts/11-winter-gazette.svg)
+
+- **视觉气质**：先锋黑白独立艺术报，仅用再生纸白 `#EFECE4` 与浓黑油墨 `#111111`，双线瑞士分栏与粗网点版画。
+- **核心玩法**：
+  - **`P.01` 半调放大镜**：交互式印刷校对镜实时重采样网点，支持切换网屏角度（`15° / 45° / 75°`）、点距与抖动模式（`HALFTONE / BAYER / LINES`）以及反相底稿；
+  - **`P.04` 雪暴抖动实验室**：拖拽卷起风雪涡流 + 3 段 Web Audio 午夜电台短曲；
+  - **`P.08` 午夜头版排字机**：自由排写圣诞头版、选用内置版画或**上传本地照片实时转成黑白粗网点肖像**，一键导出严格双色 **1200×1600** 高清报纸海报 PNG。
+
+---
+
+### 7. 方案 13 · 哥特冬至圣殿（`SOLSTICE NOCTURNE`）
+路由：`/#/solstice-nocturne`
+
+![SOLSTICE NOCTURNE](./public/concepts/13-solstice-nocturne.svg)
+
+- **视觉气质**：深渊黑 `#040406` × 铁银蚀刻哥特尖拱与玫瑰花窗 × 一缕克制干枯玫瑰血红火漆，暗黑浪漫高定仪式感。
+- **核心玩法**：
+  - **光标提灯探秘**：在近乎全黑的圣殿中移动冷银提灯，逐寸照亮蚀刻冬林、隐秘拉丁冬至铭文与幽鹿（可切换提灯/全景模式）；
+  - **午夜青铜钟声**：点击或长按玫瑰花窗敲响带长尾混响的教堂青铜钟，银色声波涟漪震落雪尘，第 12 响触发午夜冬至蚀视觉高潮；
+  - **暗黑冬至塔罗签**：从暗影抽取 3 张银线塔罗牌，翻牌盖印暗红火漆揭示 7 款原创蚀刻塔罗签之一，支持题签并导出 **1000×1600** 塔罗海报 PNG。
+
+---
+
 ## 快速启动
 
 ### 环境要求
@@ -101,22 +140,26 @@ npm run preview
 ```text
 santa/
 ├── docs/
-│   ├── concepts/           # 8 套方案高清概念效果图
-│   ├── proposals.md        # 8 套圣诞主题创意策划集
-│   └── web-proposal.md     # 8 套方案 Web 端完整产品与技术策划总案
+│   ├── concepts/              # 各方案高清概念效果图与黑白视觉稿
+│   ├── proposals.md           # 8 套彩色/像素/3DGS 圣诞主题策划集
+│   ├── web-proposal.md        # 8 套方案 Web 端完整产品与技术策划总案
+│   └── monochrome-proposals.md # 5 套黑白与暗黑高阶审美策划案（方案 9–13）
 ├── public/
-│   └── concepts/           # 展厅卡片缩略图资源
+│   └── concepts/              # 展厅卡片缩略图资源
 ├── src/
-│   ├── App.tsx             # Hash 路由与按需懒加载入口
+│   ├── App.tsx                # Hash 路由与按需懒加载入口
 │   ├── pages/
-│   │   ├── Hub.tsx         # 统一展览大厅首页
+│   │   ├── Hub.tsx            # 统一展览大厅首页
 │   │   └── Hub.css
 │   └── experiences/
-│       ├── types.ts        # 展厅与各方案共享接口契约
-│       ├── archive94/      # 方案 2：零下二十度实验室
-│       ├── pixelExpress/   # 方案 5：雪夜像素电车小镇
-│       ├── xmasBoy96/      # 方案 6：圣诞口袋卡带机
-│       └── splatNoel/      # 方案 7：冬夜记忆切片（3DGS）
+│       ├── types.ts           # 展厅与各方案共享接口契约
+│       ├── archive94/         # 方案 2：零下二十度实验室
+│       ├── pixelExpress/      # 方案 5：雪夜像素电车小镇
+│       ├── xmasBoy96/         # 方案 6：圣诞口袋卡带机
+│       ├── splatNoel/         # 方案 7：冬夜记忆切片（3DGS）
+│       ├── silentMonolith/    # 方案 10：建筑留白雪境（纯白极简）
+│       ├── winterGazette/     # 方案 11：半调墨印圣诞报（黑白出版）
+│       └── solsticeNocturne/  # 方案 13：哥特冬至圣殿（暗黑风）
 ├── start-preview.bat       # Windows 一键预览脚本
 ├── AGENTS.md               # 仓库 Git 提交约定
 └── package.json
@@ -130,6 +173,7 @@ santa/
 - **音频与图标**：原生 Web Audio API 实时合成 · Lucide React
 
 ## 策划文档
-除已实现的 4 套原型外，其余 4 套方案（极夜纸雕剧场、融雪玻璃工坊、午夜圣诞夜市、极光悬浮雪国岛 3DGS）的完整视觉概念与 Web 端产品规划均收录于：
+全部 13 套圣诞主题方案的视觉概念与 Web 端产品规划均收录于：
 - [docs/proposals.md](./docs/proposals.md)
 - [docs/web-proposal.md](./docs/web-proposal.md)
+- [docs/monochrome-proposals.md](./docs/monochrome-proposals.md)
