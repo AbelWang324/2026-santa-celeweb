@@ -81,10 +81,9 @@ const vertexShader = /* glsl */ `
     // Project the three principal axes of the 3D covariance through the perspective Jacobian.
     // dot(row, row) gives the diagonal of the resulting screen covariance.
     vec4 orientation = texelFetch(uRotation, texel, 0);
-    float solidTight = kind == 0.0 ? mix(1.20, 1.0, smoothstep(0.0, 0.35, uCloud)) : 1.0;
     float bloom = 1.0 + 1.15 * sin(uCloud * 3.14159265);
     float fine = mix(1.0, 0.47, smoothstep(0.58, 1.0, uCloud));
-    vec3 radii = shape.xyz * solidTight * bloom * fine * effectScale;
+    vec3 radii = shape.xyz * bloom * fine * effectScale;
     vec3 u = mat3(modelViewMatrix) * rotateQuaternion(vec3(radii.x, 0.0, 0.0), orientation);
     vec3 v = mat3(modelViewMatrix) * rotateQuaternion(vec3(0.0, radii.y, 0.0), orientation);
     vec3 w = mat3(modelViewMatrix) * rotateQuaternion(vec3(0.0, 0.0, radii.z), orientation);
@@ -113,17 +112,13 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform float uCloud;
   in vec2 vUv;
   in vec4 vColor;
   out vec4 outColor;
   void main() {
     float distance2 = dot(vUv, vUv);
-    float softness = clamp(uCloud * 1.15, 0.0, 1.0);
-    float decay = mix(2.7, 4.5, softness);
-    float coreBoost = mix(1.42, 1.0, softness);
-    float gaussian = exp(-0.5 * distance2 * decay);
-    float alpha = clamp(gaussian * coreBoost * (1.0 - smoothstep(0.75, 1.0, distance2)) * vColor.a, 0.0, 1.0);
+    float gaussian = exp(-0.5 * dot(vUv, vUv) * 4.5);
+    float alpha = gaussian * (1.0 - smoothstep(0.68, 1.0, distance2)) * vColor.a;
     if (alpha < 0.004) discard;
     outColor = vec4(vColor.rgb, alpha);
   }

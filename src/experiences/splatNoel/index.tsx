@@ -9,7 +9,7 @@ import type { HearthSound } from './sound';
 import type { Stage } from './stage';
 import './splat-noel.css';
 
-const initialScale = 0;
+const initialScale = 8;
 const numberFormat = new Intl.NumberFormat('en-US');
 type OpenCard = { memory: MemoryId } | { wish: Wish };
 

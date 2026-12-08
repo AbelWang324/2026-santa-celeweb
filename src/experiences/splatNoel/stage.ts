@@ -55,7 +55,7 @@ export class Stage {
   height = 1;
   isCabin = true;
   time = 0;
-  amount = 0;
+  amount = 0.08;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly resolution = new THREE.Vector2();
@@ -103,7 +103,7 @@ export class Stage {
     this.canvas.addEventListener('webglcontextrestored', this.onRestored);
     host.appendChild(this.canvas);
     const compact = window.matchMedia('(pointer: coarse), (max-width: 700px)').matches;
-    this.limit = compact ? 96_000 : 132_000;
+    this.limit = compact ? 84_000 : 132_000;
     this.maxDpr = Math.min(window.devicePixelRatio || 1, compact ? 1.05 : 1.4);
     this.dpr = this.maxDpr;
 
