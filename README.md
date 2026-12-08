@@ -1,7 +1,17 @@
 # SANTA // Interactive Christmas Web Exhibition
 
 一组跳脱传统“大红大绿”刻板印象的**高审美、强交互圣诞主题 Web 实验展厅**。  
-项目既包含 **13 套差异化策划总案与视觉概念稿**，也内置了已可直接在浏览器体验的 **7 套独立互动原型**（通过统一展厅入口一键切换）。
+项目包含 **13 套差异化圣诞策划总案与视觉概念稿**，并已内置 **7 套可直接在浏览器运行的独立互动原型**（通过统一展厅首页一键切换）。
+
+| 编号 | 展厅名称 | 视觉流派 | 路由 | 核心交互亮点 |
+| :---: | :--- | :--- | :--- | :--- |
+| **02** | **NORTH POLE ARCHIVE '94** | 博朗工业 · 瑞士网格 · CRT | `/#/archive94` | 极地雷达播报 · 阻尼旋钮开关 · 可撕取热敏愿望小票 PNG |
+| **05** | **SILENT PIXEL EXPRESS** | 高精 16-bit 独立像素 | `/#/pixel-express` | WASD/点地漫游 · 16×16 像素画板挂树 · 12 礼盒极光烟花 |
+| **06** | **XMAS BOY '96** | 半透明探索版复古掌机 | `/#/xmas-boy-96` | 物理拖拽插拔卡带 · 4 款 `160×144` 微游戏（含隐藏金卡带） |
+| **07** | **SPLAT NOËL** | WebGL2 真 3DGS 高斯泼溅 | `/#/splat-noel` | 13.2 万高斯实景↔星尘变形 · 空间记忆钉 · 支持拖入 `.splat`/`.ply` |
+| **10** | **SILENT MONOLITH // 24.12** | 纯白建筑极简 · 单色光影 | `/#/silent-monolith` | WebGL 实时冬至日光超长投影 · 折面泛音 · 1200×1600 盲压贺卡 |
+| **11** | **THE WINTER GAZETTE** | 先锋黑白半调网点出版 | `/#/winter-gazette` | 实时印刷校对放大镜 · 照片转黑白粗网点 · 定制《午夜头版》海报 |
+| **13** | **SOLSTICE NOCTURNE** | 暗黑哥特 · 铜版蚀刻 | `/#/solstice-nocturne` | 光标冷银提灯照亮暗影 · 午夜青铜钟 12 响 · 暗黑冬至塔罗签 |
 
 ---
 
@@ -114,6 +124,10 @@
 
 ### 方式二：命令行启动
 ```bash
+# 克隆仓库
+git clone https://github.com/AbelWang324/2026-santa-celeweb.git
+cd 2026-santa-celeweb
+
 # 安装依赖（国内网络建议附加镜像源）
 npm install --registry=https://registry.npmmirror.com
 
