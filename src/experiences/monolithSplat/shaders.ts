@@ -44,11 +44,56 @@ export const splatVertex = /* glsl */ `
   uniform float uScanStrength;
   uniform float uExposure;
   in float aSplat;
-  out vec2 vUv;
-  flat out vec2 vTone;
+  out vec2 vDelta;
+  flat out vec4 vConicOpacity;
+  flat out float vTone;
 
-  vec3 rotateVector(vec3 value, vec4 q) {
-    return value + 2.0 * cross(q.xyz, cross(q.xyz, value) + q.w * value);
+  mat3 quatToMat3(vec4 q) {
+    float x = q.x, y = q.y, z = q.z, w = q.w;
+    float xx = x * x, yy = y * y, zz = z * z;
+    float xy = x * y, xz = x * z, yz = y * z;
+    float wx = w * x, wy = w * y, wz = w * z;
+    return mat3(
+      1.0 - 2.0 * (yy + zz), 2.0 * (xy + wz),       2.0 * (xz - wy),
+      2.0 * (xy - wz),       1.0 - 2.0 * (xx + zz), 2.0 * (yz + wx),
+      2.0 * (xz + wy),       2.0 * (yz - wx),       1.0 - 2.0 * (xx + yy)
+    );
+  }
+
+  // Kerbl et al. (2023) & Zwicker EWA 2D covariance projection (compute_cov.glsl)
+  vec3 computeCov2D(vec3 viewPos, float focalX, float focalY, float tanFovX, float tanFovY, mat3 cov3D, mat4 viewMatrix) {
+    vec3 t = viewPos;
+    float limx = 1.3 * tanFovX;
+    float limy = 1.3 * tanFovY;
+    float txtz = t.x / t.z;
+    float tytz = t.y / t.z;
+    t.x = clamp(txtz, -limx, limx) * t.z;
+    t.y = clamp(tytz, -limy, limy) * t.z;
+
+    mat3 J = mat3(
+      focalX / t.z, 0.0, -(focalX * t.x) / (t.z * t.z),
+      0.0, focalY / t.z, -(focalY * t.y) / (t.z * t.z),
+      0.0, 0.0, 0.0
+    );
+    mat3 W = transpose(mat3(viewMatrix));
+    mat3 T = W * J;
+    mat3 cov = transpose(T) * cov3D * T;
+    // EWA low-pass anti-aliasing filter (+0.3 px^2 on diagonal)
+    cov[0][0] += 0.3;
+    cov[1][1] += 0.3;
+    return vec3(cov[0][0], cov[0][1], cov[1][1]);
+  }
+
+  // Conservative tight splat extent (tight-splat-bounds.glsl)
+  vec2 conservativeExtent(vec3 conic, float opacity, float legacyRadius) {
+    float ac = conic.x * conic.z;
+    float det = ac - conic.y * conic.y;
+    if (!(det > max(1e-20, 0.001 * ac))) return vec2(legacyRadius);
+    vec2 variance = vec2(conic.z, conic.x) / det;
+    if (any(lessThanEqual(variance, vec2(0.0)))) return vec2(legacyRadius);
+    float support = max(0.0, 2.0 * log(max(opacity, 0.005) / 0.005)) * 1.02;
+    vec2 padded = ceil(sqrt(variance * support)) + vec2(2.0);
+    return min(vec2(legacyRadius), padded);
   }
 
   void main() {
@@ -92,65 +137,87 @@ export const splatVertex = /* glsl */ `
     }
 
     vec4 view = modelViewMatrix * vec4(point, 1.0);
+    if (view.z > -0.15) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
     vec4 clip = projectionMatrix * view;
-    if (clip.w < 0.06 || abs(clip.x) > clip.w * 1.45 || abs(clip.y) > clip.w * 1.45) {
+    if (clip.w < 0.06 || abs(clip.x) > clip.w * 1.35 || abs(clip.y) > clip.w * 1.35) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
 
     vec4 rotation = texelFetch(uRotations, coord, 0);
-    float bokeh = 1.0 + sin(uCloud * 3.14159265) * 1.2;
+    float bokeh = 1.0 + sin(uCloud * 3.14159265) * 1.15;
     float cloudScale = bokeh * mix(1.0, 0.43, smoothstep(0.55, 1.0, uCloud));
     vec3 scale = shape.xyz * (kind == 4.0 ? 1.0 : cloudScale * (1.0 + uStorm * (0.42 + 0.68 * phase)));
-    if (kind != 4.0) scale.x *= 1.0 + uStorm * 1.9;
+    if (kind != 4.0) scale.x *= 1.0 + uStorm * 1.85;
 
-    // The covariance is B B^T, where each column of B is a rotated, scaled principal axis.
-    // Apply the perspective Jacobian to those columns before building the 2D covariance.
-    mat3 basis = mat3(modelViewMatrix) * mat3(
-      rotateVector(vec3(scale.x, 0.0, 0.0), rotation),
-      rotateVector(vec3(0.0, scale.y, 0.0), rotation),
-      rotateVector(vec3(0.0, 0.0, scale.z), rotation)
-    );
-    vec2 focal = vec2(projectionMatrix[0][0], projectionMatrix[1][1]) * uViewport * 0.5 / clip.w;
-    vec2 tilt = view.xy / clip.w;
-    vec3 axisZ = vec3(basis[0].z, basis[1].z, basis[2].z);
-    vec3 screenX = (vec3(basis[0].x, basis[1].x, basis[2].x) + tilt.x * axisZ) * focal.x;
-    vec3 screenY = (vec3(basis[0].y, basis[1].y, basis[2].y) + tilt.y * axisZ) * focal.y;
-    float xx = dot(screenX, screenX) + 0.19;
-    float yy = dot(screenY, screenY) + 0.19;
-    float xy = dot(screenX, screenY);
-    float mean = (xx + yy) * 0.5;
-    float spread = length(vec2((xx - yy) * 0.5, xy));
-    float major = mean + spread;
-    float minor = max(0.19, mean - spread);
-    vec2 eigen = vec2(major - yy, xy);
-    vec2 u = dot(eigen, eigen) > 1e-8 ? normalize(eigen) : (yy > xx ? vec2(0, 1) : vec2(1, 0));
-    vec2 offset = u * position.x * min(96.0, sqrt(major) * 2.12132034)
-      + vec2(-u.y, u.x) * position.y * min(96.0, sqrt(minor) * 2.12132034);
-    gl_Position = clip + vec4(2.0 * clip.w * offset / uViewport, 0.0, 0.0);
+    mat3 R = quatToMat3(rotation);
+    mat3 M = mat3(R[0] * scale.x, R[1] * scale.y, R[2] * scale.z);
+    mat3 cov3D = M * transpose(M);
+
+    float tanFovX = 1.0 / projectionMatrix[0][0];
+    float tanFovY = 1.0 / projectionMatrix[1][1];
+    float focalX = uViewport.x * 0.5 * projectionMatrix[0][0];
+    float focalY = uViewport.y * 0.5 * projectionMatrix[1][1];
+    vec3 cov = computeCov2D(view.xyz, focalX, focalY, tanFovX, tanFovY, cov3D, modelViewMatrix);
+
+    float det = cov.x * cov.z - cov.y * cov.y;
+    if (det <= 1e-8) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+    vec3 conic = vec3(cov.z, -cov.y, cov.x) / det;
+
+    float opacity = tone.y * flicker;
+    if (kind != 4.0) {
+      opacity *= mix(0.29 + phase * 0.33, 1.0, uIntro) * (1.0 - uCloud * 0.44) * (1.0 - uStorm * 0.18);
+    }
+    if (opacity < 0.004) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+
+    float mid = 0.5 * (cov.x + cov.z);
+    float disc = sqrt(max(0.1, mid * mid - det));
+    float lambda1 = mid + disc;
+    float lambda2 = mid - disc;
+    float radius = min(140.0, ceil(3.0 * sqrt(max(lambda1, lambda2))));
+    vec2 extent = conservativeExtent(conic, opacity, radius);
+
+    vec2 delta = extent * position.xy;
+    gl_Position = clip + vec4(2.0 * clip.w * delta / uViewport, 0.0, 0.0);
 
     float band = abs(point.y - uScanY);
     float scanLight = exp(-band * band * 24.0) * uScanStrength;
     float developed = pow(clamp(tone.x, 0.0, 1.0), uExposure);
     float silver = mix(developed, mix(0.35, 0.97, phase), uStorm * 0.49);
-    vTone.x = kind == 4.0 ? tone.x : min(1.0, silver + scanLight * (0.31 + 0.21 * phase));
-    vTone.y = tone.y * flicker;
-    if (kind != 4.0) vTone.y *= mix(0.29 + phase * 0.33, 1.0, uIntro) * (1.0 - uCloud * 0.44) * (1.0 - uStorm * 0.18);
-    vUv = position.xy;
+    vTone = kind == 4.0 ? tone.x : min(1.0, silver + scanLight * (0.31 + 0.21 * phase));
+    vConicOpacity = vec4(conic, opacity);
+    vDelta = delta;
   }
 `;
 
 export const splatFragment = /* glsl */ `
   uniform float uFilm;
-  in vec2 vUv;
-  flat in vec2 vTone;
+  in vec2 vDelta;
+  flat in vec4 vConicOpacity;
+  flat in float vTone;
   out vec4 outColor;
   ${film}
   void main() {
-    float radius2 = dot(vUv, vUv);
-    float gaussian = exp(-0.5 * dot(vUv, vUv) * 4.5);
-    float opacity = vTone.y * gaussian * (1.0 - smoothstep(0.72, 1.0, radius2));
-    if (opacity < 0.003) discard;
-    outColor = vec4(film(vTone.x, uFilm), opacity);
+    // Exact EWA conic resampling (cf. Zwicker et al. 2001 & splat-frag.glsl)
+    float power = -0.5 * (vConicOpacity.x * vDelta.x * vDelta.x + vConicOpacity.z * vDelta.y * vDelta.y)
+                  - vConicOpacity.y * vDelta.x * vDelta.y;
+    if (power > 0.0) discard;
+    if (power < -6.0 && vConicOpacity.w <= 1.0) discard;
+
+    float alpha = min(0.99, vConicOpacity.w * exp(power));
+    if (alpha < 0.004) discard;
+
+    vec3 color = film(vTone, uFilm);
+    // Premultiplied alpha compositing matching production 3DGS
+    outColor = vec4(color * alpha, alpha);
   }
 `;

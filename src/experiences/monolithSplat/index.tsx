@@ -20,7 +20,7 @@ const MonolithSplatExperience: React.FC<ExperienceProps> = ({ onBack }) => {
   const sound = useRef<WinterSound | null>(null);
   const currentRequest = useRef(0);
   const nextRequest = useRef(0);
-  const quality = useRef(120_000);
+  const quality = useRef(150_000);
   const dragDepth = useRef(0);
   const stormSources = useRef(new Set<string>());
   const [negative, setNegative] = useState(false);
@@ -62,7 +62,7 @@ const MonolithSplatExperience: React.FC<ExperienceProps> = ({ onBack }) => {
     const host = view.current;
     if (!host) return;
     const mobile = window.matchMedia('(pointer: coarse), (max-width: 640px)').matches;
-    quality.current = mobile ? 72_000 : 120_000;
+    quality.current = mobile ? 84_000 : 150_000;
     let live: Stage;
     let loader: Worker;
     try {
