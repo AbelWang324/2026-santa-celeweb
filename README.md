@@ -1,7 +1,7 @@
 # SANTA // Interactive Christmas Web Exhibition
 
 一组跳脱传统“大红大绿”刻板印象的**高审美、强交互圣诞主题 Web 实验展厅**。  
-项目包含 **13 套差异化圣诞策划总案与视觉概念稿**，并已内置 **7 套可直接在浏览器运行的独立互动原型**（通过统一展厅首页一键切换）。
+项目包含 **14 套差异化圣诞策划总案与视觉概念稿**，并已内置 **8 套可直接在浏览器运行的独立互动原型**（通过统一展厅首页一键切换）。
 
 | 编号 | 展厅名称 | 视觉流派 | 路由 | 核心交互亮点 |
 | :---: | :--- | :--- | :--- | :--- |
@@ -12,10 +12,11 @@
 | **10** | **SILENT MONOLITH // 24.12** | 纯白建筑极简 · 单色光影 | `/#/silent-monolith` | WebGL 实时冬至日光超长投影 · 折面泛音 · 1200×1600 盲压贺卡 |
 | **11** | **THE WINTER GAZETTE** | 先锋黑白半调网点出版 | `/#/winter-gazette` | 实时印刷校对放大镜 · 照片转黑白粗网点 · 定制《午夜头版》海报 |
 | **13** | **SOLSTICE NOCTURNE** | 暗黑哥特 · 铜版蚀刻 | `/#/solstice-nocturne` | 光标冷银提灯照亮暗影 · 午夜青铜钟 12 响 · 暗黑冬至塔罗签 |
+| **14** | **MONOLITH SPLAT // NOIR 3DGS** | 纯黑白银盐 3DGS 辐射场 | `/#/monolith-splat` | 12 万黑白高斯浮岛 · 正负片 3D 反相 · 暴雪吹散重组 · 拖入 `.splat` |
 
 ---
 
-## 已上线的 7 套交互原型
+## 已上线的 8 套交互原型
 
 ### 1. 方案 2 · 零下二十度实验室（`NORTH POLE ARCHIVE '94`）
 路由：`/#/archive94`
@@ -114,6 +115,20 @@
 
 ---
 
+### 8. 方案 14 · 银盐高斯雪国（`MONOLITH SPLAT // NOIR 3DGS`）
+路由：`/#/monolith-splat`
+
+![MONOLITH SPLAT // NOIR 3DGS](./public/concepts/14-monolith-splat.svg)
+
+- **视觉气质**：杉本博司黑白银盐摄影 × WebGL2 真各向异性 3D 高斯泼溅悬浮北欧尖顶教堂浮岛，零彩色污染。
+- **核心玩法**：
+  - 桌面端 12 万 / 移动端 7.2 万各向异性黑白高斯椭球 + 双 WebWorker 异步场景构建与深度排序；
+  - **`POS / NEG` 正负片 3D 实时反相**：GPU 着色器一键将曜石黑暗房反转成纯白相纸墨黑负片；
+  - **`[HOLD] SPLAT STORM` 吹散暴雪重组** + **`[PULSE] SCAN WAVE` 体积扫描银环** + **`SOLID ↔ CLOUD` 形态滑块**与胶片颗粒/曝光调节；
+  - 支持拖入或上传真实 `.splat` / `.ply` 文件自动转为银盐黑白 3DGS 暗房模式，一键导出 **1600×1060** 银盐接触印相 PNG。
+
+---
+
 ## 快速启动
 
 ### 环境要求
@@ -157,7 +172,7 @@ santa/
 │   ├── concepts/              # 各方案高清概念效果图与黑白视觉稿
 │   ├── proposals.md           # 8 套彩色/像素/3DGS 圣诞主题策划集
 │   ├── web-proposal.md        # 8 套方案 Web 端完整产品与技术策划总案
-│   └── monochrome-proposals.md # 5 套黑白与暗黑高阶审美策划案（方案 9–13）
+│   └── monochrome-proposals.md # 6 套黑白与暗黑高阶审美策划案（方案 9–14）
 ├── public/
 │   └── concepts/              # 展厅卡片缩略图资源
 ├── src/
@@ -173,7 +188,8 @@ santa/
 │       ├── splatNoel/         # 方案 7：冬夜记忆切片（3DGS）
 │       ├── silentMonolith/    # 方案 10：建筑留白雪境（纯白极简）
 │       ├── winterGazette/     # 方案 11：半调墨印圣诞报（黑白出版）
-│       └── solsticeNocturne/  # 方案 13：哥特冬至圣殿（暗黑风）
+│       ├── solsticeNocturne/  # 方案 13：哥特冬至圣殿（暗黑风）
+│       └── monolithSplat/     # 方案 14：银盐高斯雪国（黑白 3DGS）
 ├── start-preview.bat       # Windows 一键预览脚本
 ├── AGENTS.md               # 仓库 Git 提交约定
 └── package.json
@@ -187,7 +203,7 @@ santa/
 - **音频与图标**：原生 Web Audio API 实时合成 · Lucide React
 
 ## 策划文档
-全部 13 套圣诞主题方案的视觉概念与 Web 端产品规划均收录于：
+全部 14 套圣诞主题方案的视觉概念与 Web 端产品规划均收录于：
 - [docs/proposals.md](./docs/proposals.md)
 - [docs/web-proposal.md](./docs/web-proposal.md)
 - [docs/monochrome-proposals.md](./docs/monochrome-proposals.md)
