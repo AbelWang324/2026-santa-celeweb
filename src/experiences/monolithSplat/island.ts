@@ -42,10 +42,14 @@ class Sculpture {
     this.triangle(a, c, d, tone, detail);
   }
 
-  fill(writer: CloudWriter, count: number, random: () => number, width = 1, opacity = 0.8) {
-    const spacing = Math.sqrt(this.area / count) * width;
+  fill(writer: CloudWriter, count: number, random: () => number, width = 1, opacity = 0.96) {
+    const spacing = Math.sqrt(this.area / Math.max(1, count)) * width;
+    const r2a = 0.7548776662466927;
+    const r2b = 0.5698402909980532;
+    const seedA = random();
+    const seedB = random();
     for (let i = 0; i < count; i++) {
-      const area = (i + random()) / count * this.area;
+      const area = (i + 0.15 + random() * 0.7) / count * this.area;
       let start = 0;
       let end = this.facets.length - 1;
       while (start < end) {
@@ -54,12 +58,14 @@ class Sculpture {
         else start = middle + 1;
       }
       const { a, ab, ac, rotation, shade } = this.facets[start];
-      const u = Math.sqrt(random());
-      const v = u * random();
+      const q1 = (seedA + (i + 1) * r2a) % 1;
+      const q2 = (seedB + (i + 1) * r2b) % 1;
+      const u = Math.sqrt(q1);
+      const v = u * q2;
       const point: Vec3 = [a[0] + ab[0] * (u - v) + ac[0] * v, a[1] + ab[1] * (u - v) + ac[1] * v, a[2] + ab[2] * (u - v) + ac[2] * v];
-      const size = spacing * (0.70 + random() * 0.65);
-      writer.add(point, [size, size * (0.43 + random() * 0.29), size * 0.18], rotation,
-        shade(point) * (0.79 + random() * 0.37), opacity * (0.76 + random() * 0.24));
+      const size = spacing * (0.94 + random() * 0.28);
+      writer.add(point, [size, size * (0.78 + random() * 0.26), size * 0.24], rotation,
+        shade(point) * (0.93 + random() * 0.14), clamp(opacity * (0.92 + random() * 0.08)));
     }
   }
 }
@@ -111,8 +117,8 @@ function rockAndSnow(writer: CloudWriter, snowCount: number, rockCount: number, 
       rock.quad(rings[row - 1][i], rings[row - 1][next], rings[row][next], rings[row][i], 0, strata);
     }
   }
-  snow.fill(writer, snowCount, random, 0.92, 0.96);
-  rock.fill(writer, rockCount, random, 1.12, 0.91);
+  snow.fill(writer, snowCount, random, 1.42, 0.99);
+  rock.fill(writer, rockCount, random, 1.56, 0.98);
 }
 
 function chapel(writer: CloudWriter, count: number, random: () => number) {
@@ -179,9 +185,9 @@ function chapel(writer: CloudWriter, count: number, random: () => number) {
   windows.triangle([-0.044, 3.47, 0.657], [0.044, 3.47, 0.657], [0, 3.56, 0.655], 1);
   const wallCount = Math.floor(count * 0.43);
   const roofCount = Math.floor(count * 0.48);
-  walls.fill(writer, wallCount, random, 1.0, 0.96);
-  roof.fill(writer, roofCount, random, 1.06, 0.98);
-  windows.fill(writer, count - roofCount - wallCount, random, 1.27, 0.99);
+  walls.fill(writer, wallCount, random, 1.48, 0.99);
+  roof.fill(writer, roofCount, random, 1.54, 1.0);
+  windows.fill(writer, count - roofCount - wallCount, random, 1.68, 1.0);
 }
 
 function pines(writer: CloudWriter, count: number, random: () => number) {
@@ -218,7 +224,7 @@ function pines(writer: CloudWriter, count: number, random: () => number) {
       }
     }
   }
-  grove.fill(writer, count, random, 1.22, 0.83);
+  grove.fill(writer, count, random, 1.72, 0.96);
 }
 
 function atmosphere(writer: CloudWriter, count: number, random: () => number) {
@@ -259,10 +265,10 @@ export function buildIsland(total: number) {
   const cloud = createCloud(total);
   const random = randomSource(141224);
   const writer = new CloudWriter(cloud, random);
-  const snow = Math.floor(cloud.subjectCount * 0.21);
-  const rock = Math.floor(cloud.subjectCount * 0.35);
-  const church = Math.floor(cloud.subjectCount * 0.143);
-  const trees = Math.floor(cloud.subjectCount * 0.17);
+  const snow = Math.floor(cloud.subjectCount * 0.23);
+  const rock = Math.floor(cloud.subjectCount * 0.32);
+  const church = Math.floor(cloud.subjectCount * 0.185);
+  const trees = Math.floor(cloud.subjectCount * 0.195);
   rockAndSnow(writer, snow, rock, random);
   chapel(writer, church, random);
   pines(writer, trees, random);

@@ -99,8 +99,9 @@ export const splatVertex = /* glsl */ `
     }
 
     vec4 rotation = texelFetch(uRotations, coord, 0);
+    float solidTight = kind == 0.0 ? mix(1.22, 1.0, smoothstep(0.0, 0.35, uCloud)) : 1.0;
     float bokeh = 1.0 + sin(uCloud * 3.14159265) * 1.2;
-    float cloudScale = bokeh * mix(1.0, 0.43, smoothstep(0.55, 1.0, uCloud));
+    float cloudScale = solidTight * bokeh * mix(1.0, 0.43, smoothstep(0.55, 1.0, uCloud));
     vec3 scale = shape.xyz * (kind == 4.0 ? 1.0 : cloudScale * (1.0 + uStorm * (0.42 + 0.68 * phase)));
     if (kind != 4.0) scale.x *= 1.0 + uStorm * 1.9;
 
@@ -142,14 +143,19 @@ export const splatVertex = /* glsl */ `
 
 export const splatFragment = /* glsl */ `
   uniform float uFilm;
+  uniform float uCloud;
+  uniform float uStorm;
   in vec2 vUv;
   flat in vec2 vTone;
   out vec4 outColor;
   ${film}
   void main() {
     float radius2 = dot(vUv, vUv);
-    float gaussian = exp(-0.5 * dot(vUv, vUv) * 4.5);
-    float opacity = vTone.y * gaussian * (1.0 - smoothstep(0.72, 1.0, radius2));
+    float softness = clamp(uCloud * 1.15 + uStorm * 1.4, 0.0, 1.0);
+    float decay = mix(2.65, 4.5, softness);
+    float coreBoost = mix(1.48, 1.0, softness);
+    float gaussian = exp(-0.5 * radius2 * decay);
+    float opacity = clamp(vTone.y * gaussian * coreBoost * (1.0 - smoothstep(0.76, 1.0, radius2)), 0.0, 1.0);
     if (opacity < 0.003) discard;
     outColor = vec4(film(vTone.x, uFilm), opacity);
   }
