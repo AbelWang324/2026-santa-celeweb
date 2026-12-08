@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+    color: var(--foreground, #eaeaea);
+  }
+  .board {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+  .concept-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .concept-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.11em;
+    opacity: 0.72;
+    padding: 0 2px;
+  }
+  .frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2.15 / 1;
+    border-radius: var(--radius, 12px);
+    overflow: hidden;
+    box-shadow: 0 16px 38px -18px rgba(0,0,0,0.48);
+  }
+
+  /* ===================== 09: NOIR NOEL ===================== */
+  .noir {
+    background: #050505;
+    color: #f4f3ef;
+    border: 1px solid rgba(255,255,255,0.12);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .noir canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+  }
+  .noir-top {
+    position: absolute; top: 15px; left: 22px; right: 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px; letter-spacing: 0.2em; color: rgba(244,243,239,0.74);
+    z-index: 3;
+  }
+  .noir-hero {
+    position: absolute; left: 26px; top: 49%; transform: translateY(-50%); z-index: 3;
+  }
+  .noir-hero h1 {
+    font-size: 48px; font-weight: 400; letter-spacing: 0.08em; line-height: 0.92;
+    color: #f4f3ef; text-shadow: 0 4px 32px rgba(0,0,0,0.92);
+  }
+  .noir-hero p {
+    margin-top: 10px; font-family: ui-monospace, Menlo, monospace;
+    font-size: 8px; letter-spacing: 0.23em; color: rgba(244,243,239,0.58);
+  }
+  .noir-strip {
+    position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 5px; z-index: 3;
+  }
+  .noir-thumb {
+    width: 42px; height: 26px; border: 1px solid rgba(244,243,239,0.28);
+    position: relative; overflow: hidden;
+  }
+  .noir-thumb.active { border-color: #f4f3ef; }
+  .noir-thumb span {
+    position: absolute; bottom: 2px; right: 3px;
+    font-family: ui-monospace, monospace; font-size: 6px; color: rgba(244,243,239,0.72);
+  }
+  .noir-bottom {
+    position: absolute; left: 22px; right: 22px; bottom: 15px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 3;
+    font-family: ui-monospace, Menlo, monospace; font-size: 8px; letter-spacing: 0.16em;
+  }
+  .noir-pill {
+    padding: 5px 13px; border: 1px solid rgba(244,243,239,0.48);
+    border-radius: 999px; background: rgba(5,5,5,0.62); color: #f4f3ef;
+  }
+
+  /* ===================== 10: SILENT MONOLITH ===================== */
+  .monolith {
+    background: linear-gradient(125deg, #f9f8f5 0%, #f3f2ed 56%, #e7e5de 100%);
+    color: #0e0e0e; border: 1px solid rgba(14,14,14,0.12);
+  }
+  .mono-top {
+    position: absolute; top: 15px; left: 22px; right: 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, Menlo, monospace; font-size: 8.5px; letter-spacing: 0.2em;
+    color: rgba(14,14,14,0.68); z-index: 3;
+  }
+  .mono-flank {
+    position: absolute; top: 50%; left: 32px; right: 32px; transform: translateY(-54%);
+    display: flex; justify-content: space-between; align-items: center; z-index: 2;
+    font-family: Georgia, "Times New Roman", serif; font-size: 32px; letter-spacing: 0.26em;
+    color: rgba(14,14,14,0.88);
+  }
+  .mono-bottom {
+    position: absolute; left: 22px; right: 22px; bottom: 15px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 3;
+    font-family: ui-monospace, Menlo, monospace; font-size: 8px; letter-spacing: 0.16em;
+    color: rgba(14,14,14,0.66);
+  }
+  .mono-slider { display: flex; align-items: center; gap: 10px; }
+  .mono-track { position: relative; width: 160px; height: 1px; background: rgba(14,14,14,0.35); }
+  .mono-dot { position: absolute; left: 62%; top: -3.5px; width: 8px; height: 8px; border-radius: 50%; background: #0e0e0e; }
+  .mono-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+  /* ===================== 11: THE WINTER GAZETTE ===================== */
+  .gazette {
+    background: #efece4; color: #111111; border: 1px solid #111111;
+    display: flex; flex-direction: column; padding: 11px 18px 12px;
+  }
+  .gaz-meta {
+    display: flex; justify-content: space-between;
+    font-family: ui-monospace, Menlo, monospace; font-size: 7.5px; letter-spacing: 0.16em;
+    padding-bottom: 5px; border-bottom: 1px solid #111;
+  }
+  .gaz-masthead {
+    text-align: center; font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.06;
+    padding: 5px 0 4px; border-bottom: 3px double #111;
+  }
+  .gaz-grid {
+    flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px;
+    padding-top: 9px; min-height: 0;
+  }
+  .gaz-art {
+    position: relative; border: 1px solid #111; background: #efece4; overflow: hidden;
+  }
+  .gaz-lens-badge {
+    position: absolute; top: 8px; left: 8px; z-index: 3;
+    background: #111; color: #efece4; padding: 3px 8px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 7px; letter-spacing: 0.14em;
+  }
+  .gaz-col {
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-left: 1px solid #111; padding-left: 14px;
+  }
+  .gaz-kicker {
+    font-family: ui-monospace, Menlo, monospace; font-size: 7.5px; letter-spacing: 0.16em; margin-bottom: 4px;
+  }
+  .gaz-h2 {
+    font-family: Georgia, "Times New Roman", serif; font-size: 21px; line-height: 1.04; margin-bottom: 8px;
+  }
+  .gaz-list {
+    border-top: 1px solid #111; font-family: ui-monospace, Menlo, monospace; font-size: 8px; letter-spacing: 0.09em;
+  }
+  .gaz-row {
+    display: flex; justify-content: space-between; padding: 5px 0;
+    border-bottom: 1px solid rgba(17,17,17,0.22);
+  }
+  .gaz-cta {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #111; color: #efece4; padding: 7px 10px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 8px; letter-spacing: 0.15em;
+  }
+
+  /* ===================== 12: 1-BIT SOLSTICE (B&W PIXEL) ===================== */
+  .onebit {
+    background: #0b0b0b; color: #f2f0e6; border: 2px solid #f2f0e6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .onebit canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    image-rendering: pixelated; display: block; z-index: 1;
+  }
+  .ob-menubar {
+    position: absolute; top: 0; left: 0; right: 0; height: 22px; z-index: 3;
+    background: #f2f0e6; color: #0b0b0b; border-bottom: 2px solid #0b0b0b;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 12px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.12em;
+  }
+  .ob-window {
+    position: absolute; right: 16px; top: 34px; width: 190px; z-index: 3;
+    background: #f2f0e6; color: #0b0b0b; border: 2px solid #0b0b0b;
+    box-shadow: 4px 4px 0 #0b0b0b, 6px 6px 0 #f2f0e6;
+  }
+  .ob-winbar {
+    padding: 3px 7px; border-bottom: 2px solid #0b0b0b;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 7.5px; font-weight: 700; letter-spacing: 0.12em;
+    background: repeating-linear-gradient(180deg, #f2f0e6 0px, #f2f0e6 2px, #0b0b0b 2px, #0b0b0b 3px);
+  }
+  .ob-winbar span { background: #f2f0e6; padding: 0 4px; }
+  .ob-winbody {
+    padding: 8px 9px; font-size: 8px; line-height: 1.5; letter-spacing: 0.04em;
+  }
+  .ob-btn {
+    margin-top: 6px; padding: 4px 7px; background: #0b0b0b; color: #f2f0e6;
+    font-size: 7.5px; font-weight: 700; letter-spacing: 0.12em; text-align: center;
+  }
+  .ob-bottom {
+    position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 3;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ob-tag {
+    background: #0b0b0b; color: #f2f0e6; border: 1.5px solid #f2f0e6;
+    padding: 4px 8px; font-size: 7.5px; font-weight: 700; letter-spacing: 0.12em;
+  }
+
+  /* ===================== 13: SOLSTICE NOCTURNE (DARK GOTHIC) ===================== */
+  .gothic {
+    background: #040406; color: #dcd9d0; border: 1px solid rgba(220,217,208,0.16);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .gothic canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+  }
+  .goth-top {
+    position: absolute; top: 15px; left: 22px; right: 22px; z-index: 3;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, Menlo, monospace; font-size: 8px; letter-spacing: 0.22em;
+    color: rgba(220,217,208,0.62);
+  }
+  .goth-center {
+    position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%); z-index: 3;
+    text-align: center; pointer-events: none;
+  }
+  .goth-crest {
+    font-family: ui-monospace, Menlo, monospace; font-size: 7.5px; letter-spacing: 0.3em;
+    color: rgba(220,217,208,0.62); margin-bottom: 6px;
+  }
+  .goth-center h1 {
+    font-size: 36px; font-weight: 400; letter-spacing: 0.22em; color: #f0ede6;
+    text-shadow: 0 2px 28px rgba(0,0,0,0.95);
+  }
+  .goth-sub {
+    margin-top: 6px; font-style: italic; font-size: 11px; letter-spacing: 0.12em;
+    color: rgba(220,217,208,0.68);
+  }
+  .goth-bottom {
+    position: absolute; left: 22px; right: 22px; bottom: 14px; z-index: 3;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, Menlo, monospace; font-size: 8px; letter-spacing: 0.16em;
+  }
+  .goth-card {
+    padding: 5px 12px; border: 1px solid rgba(220,217,208,0.36);
+    background: rgba(6,6,9,0.78); color: #ece9e0;
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- SCHEME 09: NOIR NOEL -->
+  <div class="concept-wrap">
+    <div class="concept-label">
+      <span>SCHEME 09 · NOIR NOËL — SILVER GELATIN DARKROOM（银盐暗房）</span>
+      <span>#060606 / SILVER / #F4F3EF</span>
+    </div>
+    <div class="frame noir">
+      <canvas id="noirCanvas" width="960" height="446"></canvas>
+      <div class="noir-top">
+        <span>NOIR NOËL</span>
+        <span>POSITIVE / NEGATIVE · SOUND · CONTACT PRINT</span>
+      </div>
+      <div class="noir-hero">
+        <h1>NOIR<br/>NOËL</h1>
+        <p>SILVER GELATIN EDITION · DEC 24</p>
+      </div>
+      <div class="noir-strip" aria-hidden="true">
+        <div class="noir-thumb active" style="background:radial-gradient(circle at 55% 45%,#d5d5d2 0%,#222 55%,#050505 100%)"><span>07A</span></div>
+        <div class="noir-thumb" style="background:radial-gradient(circle at 30% 60%,#9a9a98 0%,#151515 65%,#050505 100%)"><span>08A</span></div>
+        <div class="noir-thumb" style="background:linear-gradient(135deg,#070707 20%,#888 58%,#080808 90%)"><span>09A</span></div>
+      </div>
+      <div class="noir-bottom">
+        <span style="opacity:0.65">ILFORD HP5 · f/1.4 · DEVELOPING 78%</span>
+        <span class="noir-pill">HOLD TO DEVELOP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 10: SILENT MONOLITH -->
+  <div class="concept-wrap">
+    <div class="concept-label">
+      <span>SCHEME 10 · SILENT MONOLITH // 24.12（纯白建筑光影）</span>
+      <span>#F6F5F1 / CONCRETE / #0E0E0E</span>
+    </div>
+    <div class="frame monolith">
+      <svg class="mono-svg" viewBox="0 0 860 400" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="castShadow" x1="0%" y1="0%" x2="100%" y2="30%">
+            <stop offset="0%" stop-color="#111111" stop-opacity="0.36" />
+            <stop offset="55%" stop-color="#111111" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#111111" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="litFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#ecebe5" />
+          </linearGradient>
+          <linearGradient id="shadeFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#d6d4cc" />
+            <stop offset="100%" stop-color="#b8b6ad" />
+          </linearGradient>
+          <linearGradient id="deepFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a2a098" />
+            <stop offset="100%" stop-color="#87857e" />
+          </linearGradient>
+          <linearGradient id="sunBeam" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon points="0,0 340,0 620,400 180,400" fill="url(#sunBeam)" />
+        <line x1="0" y1="306" x2="860" y2="306" stroke="rgba(14,14,14,0.08)" stroke-width="1" />
+        <polygon points="430,306 482,306 780,356 560,370" fill="url(#castShadow)" />
+        <g transform="translate(430, 62)">
+          <polygon points="0,114 -70,244 -14,244" fill="url(#litFacet)" />
+          <polygon points="0,114 -14,244 22,244" fill="#f7f6f2" />
+          <polygon points="0,114 22,244 70,244" fill="url(#shadeFacet)" />
+          <polygon points="0,52 -54,170 -9,170" fill="url(#litFacet)" />
+          <polygon points="0,52 -9,170 16,170" fill="#efeee9" />
+          <polygon points="0,52 16,170 54,170" fill="url(#shadeFacet)" />
+          <polygon points="-48,170 48,170 40,176 -40,176" fill="url(#deepFacet)" opacity="0.35" />
+          <polygon points="0,0 -35,98 -5,98" fill="#ffffff" />
+          <polygon points="0,0 -5,98 13,98" fill="#eae8e1" />
+          <polygon points="0,0 13,98 35,98" fill="url(#shadeFacet)" />
+          <polygon points="-31,98 31,98 25,103 -25,103" fill="url(#deepFacet)" opacity="0.35" />
+          <circle cx="0" cy="-11" r="2.4" fill="#0e0e0e" />
+          <line x1="0" y1="-11" x2="0" y2="0" stroke="#0e0e0e" stroke-width="0.7" />
+        </g>
+        <line x1="430" y1="32" x2="430" y2="46" stroke="rgba(14,14,14,0.28)" stroke-width="0.8" />
+      </svg>
+      <div class="mono-top">
+        <span>SILENT MONOLITH</span>
+        <span>24.12 · SOUND · EMBOSS CARD</span>
+      </div>
+      <div class="mono-flank">
+        <span>WINTER</span>
+        <span>SOLSTICE</span>
+      </div>
+      <div class="mono-bottom">
+        <span>SOLSTICE LIGHT</span>
+        <div class="mono-slider">
+          <span>09:00</span>
+          <div class="mono-track"><div class="mono-dot"></div></div>
+          <span>23:59</span>
+        </div>
+        <span>ELEV 14° · NO. 01</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 11: THE WINTER GAZETTE -->
+  <div class="concept-wrap">
+    <div class="concept-label">
+      <span>SCHEME 11 · THE WINTER GAZETTE（黑白半调网点特刊）</span>
+      <span>#EFECE4 / #111111 INK</span>
+    </div>
+    <div class="frame gazette">
+      <div class="gaz-meta">
+        <span>EDITION NO. 24 · MIDNIGHT PRESS</span>
+        <span>DITHER LENS · TYPESETTER · PRINT</span>
+      </div>
+      <div class="gaz-masthead">THE WINTER GAZETTE</div>
+      <div class="gaz-grid">
+        <div class="gaz-art">
+          <div class="gaz-lens-badge">HALFTONE LENS · 45°</div>
+          <svg viewBox="0 0 430 230" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <pattern id="halftoneDense" width="6" height="6" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="2.05" fill="#111111" />
+              </pattern>
+              <pattern id="halftoneMid" width="7" height="7" patternUnits="userSpaceOnUse">
+                <circle cx="3.5" cy="3.5" r="1.45" fill="#111111" />
+              </pattern>
+              <pattern id="halftoneFine" width="9" height="9" patternUnits="userSpaceOnUse">
+                <circle cx="4.5" cy="4.5" r="0.95" fill="#111111" />
+              </pattern>
+              <pattern id="halftoneLens" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <circle cx="5" cy="5" r="3.4" fill="#111111" />
+              </pattern>
+              <clipPath id="lensClip">
+                <circle cx="316" cy="96" r="48" />
+              </clipPath>
+            </defs>
+            <rect width="430" height="230" fill="#efece4" />
+            <rect width="430" height="86" fill="url(#halftoneDense)" />
+            <rect y="86" width="430" height="52" fill="url(#halftoneMid)" />
+            <rect y="138" width="430" height="44" fill="url(#halftoneFine)" />
+            <g fill="#efece4">
+              <path d="M126 36 A16 16 0 1 0 140 58 A12 12 0 1 1 126 36 Z" />
+              <polygon points="196,26 198,34 206,36 198,38 196,46 194,38 186,36 194,34" />
+              <circle cx="242" cy="24" r="2.2" />
+            </g>
+            <path d="M0 186 Q130 158 268 182 T430 172 V230 H0 Z" fill="#efece4" stroke="#111111" stroke-width="1.5" />
+            <g fill="#111111">
+              <polygon points="46,84 18,180 74,180" />
+              <polygon points="90,112 68,176 112,176" />
+              <polygon points="370,88 342,178 398,178" />
+            </g>
+            <g fill="#111111" transform="translate(136, 92) scale(0.88)">
+              <path d="M12 68 Q34 52 72 54 L90 28 L106 23 L103 34 L88 46 L82 68 L84 114 L75 114 L71 78 L34 78 L27 114 L18 114 L22 79 L8 75 Z" />
+              <path d="M92 26 L80 4 M88 17 L72 14 M96 24 L112 2 M103 14 L118 10 M106 8 L103 -3" stroke="#111111" stroke-width="2.6" fill="none" stroke-linecap="round" />
+            </g>
+            <g clip-path="url(#lensClip)">
+              <rect x="260" y="42" width="112" height="112" fill="#efece4" />
+              <rect x="260" y="42" width="112" height="112" fill="url(#halftoneLens)" />
+              <polygon points="354,84 322,154 386,154" fill="#efece4" opacity="0.72" />
+            </g>
+            <circle cx="316" cy="96" r="48" fill="none" stroke="#111111" stroke-width="2" />
+            <circle cx="316" cy="96" r="53" fill="none" stroke="#111111" stroke-width="0.75" stroke-dasharray="3 3" />
+          </svg>
+        </div>
+        <div class="gaz-col">
+          <div>
+            <div class="gaz-kicker">VOL. XXVI · MONOCHROME ISSUE</div>
+            <h2 class="gaz-h2">SILENT NIGHT<br/>IN BLACK INK</h2>
+            <div class="gaz-list">
+              <div class="gaz-row"><span>01 SNOWFALL DITHER</span><span>P.01</span></div>
+              <div class="gaz-row"><span>02 MIDNIGHT EDITION</span><span>P.04</span></div>
+              <div class="gaz-row"><span>03 CUSTOM FRONT PAGE</span><span>P.08</span></div>
+            </div>
+          </div>
+          <div class="gaz-cta">
+            <span>SET YOUR FRONT PAGE</span>
+            <span>→</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 12: 1-BIT SOLSTICE (B&W PIXEL) -->
+  <div class="concept-wrap">
+    <div class="concept-label">
+      <span>SCHEME 12 · 1-BIT SOLSTICE（1-Bit 黑白抖动像素风 · OBRA DINN / MAC '84）</span>
+      <span>ONLY #0B0B0B &amp; #F2F0E6</span>
+    </div>
+    <div class="frame onebit">
+      <canvas id="onebitCanvas" width="344" height="160"></canvas>
+      <div class="ob-menubar">
+        <span>★ 1-BIT SOLSTICE · DEC 24</span>
+        <span>DITHER: BAYER 4×4 · MAC '84 · OBRA · 1-BIT SFX</span>
+      </div>
+      <div class="ob-window">
+        <div class="ob-winbar"><span>CHAPEL.EXE</span><span>[×]</span></div>
+        <div class="ob-winbody">
+          SNOW DEPTH: 14 IN.<br/>
+          BELLS: MIDNIGHT<br/>
+          &gt; CARVE 1-BIT CARD
+          <div class="ob-btn">[ ENTER SNOWFALL ]</div>
+        </div>
+      </div>
+      <div class="ob-bottom">
+        <span class="ob-tag">[WASD] WALK · [D] SWITCH DITHER</span>
+        <span class="ob-tag">1-BIT PIXEL ENGINE · 2 COLORS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEME 13: SOLSTICE NOCTURNE (DARK GOTHIC) -->
+  <div class="concept-wrap">
+    <div class="concept-label">
+      <span>SCHEME 13 · SOLSTICE NOCTURNE（暗黑哥特风 · 蚀刻玫瑰窗与午夜塔罗）</span>
+      <span>#040406 / IRON SILVER / #5A1219</span>
+    </div>
+    <div class="frame gothic">
+      <canvas id="gothicCanvas" width="960" height="446"></canvas>
+      <div class="goth-top">
+        <span>XII · XXIV · MMXXVI</span>
+        <span>LANTERN · MIDNIGHT BELL · TAROT DRAW</span>
+      </div>
+      <div class="goth-center">
+        <div class="goth-crest">✦ THE DARK SOLSTICE SANCTUM ✦</div>
+        <h1>NOCTURNE</h1>
+        <div class="goth-sub">Move the lantern to illuminate the etched winter forest</div>
+      </div>
+      <div class="goth-bottom">
+        <span style="opacity:0.64">BELLS AT 00:00 · ENGRAVED EDITION</span>
+        <span class="goth-card">DRAW SOLSTICE TAROT ✧</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== 09: NOIR NOEL CANVAS ====================
+(() => {
+  const c = document.getElementById('noirCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  let seed = 19941224;
+  const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+  ctx.fillStyle = '#050505';
+  ctx.fillRect(0, 0, W, H);
+
+  const wash = ctx.createRadialGradient(W * 0.56, H * 0.48, 12, W * 0.56, H * 0.48, W * 0.42);
+  wash.addColorStop(0, 'rgba(248,247,243,0.44)');
+  wash.addColorStop(0.28, 'rgba(180,180,176,0.18)');
+  wash.addColorStop(0.62, 'rgba(72,72,70,0.06)');
+  wash.addColorStop(1, 'rgba(5,5,5,0)');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, W, H);
+
+  const bokeh = [
+    [0.50, 0.24, 30, 0.24], [0.64, 0.30, 48, 0.19], [0.72, 0.52, 38, 0.15],
+    [0.44, 0.58, 26, 0.12], [0.58, 0.68, 34, 0.14], [0.68, 0.18, 20, 0.22],
+    [0.54, 0.40, 62, 0.16], [0.38, 0.34, 22, 0.10], [0.77, 0.37, 27, 0.14]
+  ];
+  for (const [bx, by, r, a] of bokeh) {
+    const g = ctx.createRadialGradient(bx * W, by * H, r * 0.12, bx * W, by * H, r);
+    g.addColorStop(0, `rgba(255,255,255,${a * 1.15})`);
+    g.addColorStop(0.7, `rgba(220,220,216,${a * 0.62})`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(bx * W, by * H, r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawBough(x0, y0, angle, len, count, alpha) {
+    ctx.save(); ctx.translate(x0, y0); ctx.rotate(angle);
+    ctx.strokeStyle = `rgba(235,234,228,${alpha * 0.55})`; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * 0.5, 14, len, 4); ctx.stroke();
+    for (let i = 4; i < count; i++) {
+      const t = i / count, x = t * len, y = 4 * t + Math.sin(t * Math.PI) * 9;
+      const nLen = (1 - t * 0.42) * (20 + rand() * 16);
+      for (const side of [-1, 1]) {
+        const a = side * (0.52 + rand() * 0.55);
+        ctx.strokeStyle = `rgba(244,243,239,${alpha * (0.18 + rand() * 0.42)})`;
+        ctx.lineWidth = 0.8 + rand() * 0.6;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * nLen, y + Math.sin(a) * nLen); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  drawBough(W * 0.96, H * 0.14, 2.74, 320, 52, 0.56);
+  drawBough(W * 0.92, H * 0.42, 2.98, 230, 40, 0.34);
+
+  const cx = W * 0.565, cy = H * 0.50;
+  const halo = ctx.createRadialGradient(cx, cy - 16, 2, cx, cy - 16, 118);
+  halo.addColorStop(0, 'rgba(255,255,255,0.92)');
+  halo.addColorStop(0.14, 'rgba(245,244,240,0.45)');
+  halo.addColorStop(0.45, 'rgba(180,180,176,0.12)');
+  halo.addColorStop(1, 'rgba(5,5,5,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy - 16, 118, 0, Math.PI * 2); ctx.fill();
+
+  const bodyGrad = ctx.createLinearGradient(cx - 15, 0, cx + 15, 0);
+  bodyGrad.addColorStop(0, 'rgba(255,255,255,0.34)');
+  bodyGrad.addColorStop(0.22, 'rgba(120,120,118,0.28)');
+  bodyGrad.addColorStop(0.75, 'rgba(24,24,24,0.88)');
+  bodyGrad.addColorStop(1, 'rgba(200,200,196,0.24)');
+  ctx.fillStyle = bodyGrad; ctx.fillRect(cx - 14, cy + 24, 28, 165);
+
+  const crown = ctx.createRadialGradient(cx, cy + 26, 2, cx, cy + 32, 24);
+  crown.addColorStop(0, 'rgba(255,255,255,0.82)');
+  crown.addColorStop(0.6, 'rgba(210,210,206,0.22)');
+  crown.addColorStop(1, 'rgba(20,20,20,0)');
+  ctx.fillStyle = crown; ctx.fillRect(cx - 14, cy + 22, 28, 30);
+
+  ctx.strokeStyle = 'rgba(210,210,206,0.85)'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(cx, cy + 24); ctx.lineTo(cx, cy + 10); ctx.stroke();
+
+  ctx.save(); ctx.shadowColor = 'rgba(255,255,255,0.95)'; ctx.shadowBlur = 16; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.moveTo(cx, cy - 32);
+  ctx.bezierCurveTo(cx + 12, cy - 10, cx + 11, cy + 10, cx, cy + 15);
+  ctx.bezierCurveTo(cx - 11, cy + 10, cx - 12, cy - 10, cx, cy - 32); ctx.fill(); ctx.restore();
+
+  for (let i = 0; i < 80; i++) {
+    const sx = rand() * W, sy = rand() * H;
+    const dist = Math.hypot((sx - cx) / 340, (sy - cy) / 210);
+    if (dist > 1.35) continue;
+    ctx.fillStyle = `rgba(244,243,239,${Math.max(0, (1.2 - dist) * (0.2 + rand() * 0.45)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(sx, sy, 0.7 + rand() * 1.7, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rand() - 0.5) * 26;
+    d[i] = Math.max(0, Math.min(255, d[i] + n));
+    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+  }
+  ctx.putImageData(img, 0, 0);
+})();
+
+// ==================== 12: 1-BIT BAYER DITHERED PIXEL CANVAS ====================
+(() => {
+  const c = document.getElementById('onebitCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  // Draw grayscale scene first, then apply authentic 1-bit Bayer 4x4 ordered dithering!
+  const sky = ctx.createLinearGradient(0, 12, 0, H * 0.76);
+  sky.addColorStop(0, '#090909');
+  sky.addColorStop(0.42, '#282828');
+  sky.addColorStop(0.75, '#686868');
+  sky.addColorStop(1, '#c8c8c8');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Glowing dithered moon halo
+  const moon = ctx.createRadialGradient(84, 52, 4, 84, 52, 46);
+  moon.addColorStop(0, '#ffffff');
+  moon.addColorStop(0.28, '#e8e8e8');
+  moon.addColorStop(0.55, '#767676');
+  moon.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = moon;
+  ctx.beginPath(); ctx.arc(84, 52, 46, 0, Math.PI * 2); ctx.fill();
+
+  // Distant snowy mountain ridge
+  ctx.fillStyle = '#3a3a3a';
+  ctx.beginPath(); ctx.moveTo(0, 118); ctx.lineTo(44, 82); ctx.lineTo(94, 110); ctx.lineTo(154, 72); ctx.lineTo(220, 108); ctx.lineTo(286, 78); ctx.lineTo(344, 112); ctx.lineTo(344, 160); ctx.lineTo(0, 160); ctx.closePath(); ctx.fill();
+
+  // Snowy hills foreground
+  const hill = ctx.createLinearGradient(0, 102, 0, 160);
+  hill.addColorStop(0, '#efefef');
+  hill.addColorStop(0.5, '#b6b6b6');
+  hill.addColorStop(1, '#484848');
+  ctx.fillStyle = hill;
+  ctx.beginPath(); ctx.moveTo(0, 114); ctx.quadraticCurveTo(92, 98, 178, 116); ctx.quadraticCurveTo(265, 130, 344, 110); ctx.lineTo(344, 160); ctx.lineTo(0, 160); ctx.closePath(); ctx.fill();
+
+  // Layered pixel pines
+  function pine(px, py, s) {
+    ctx.fillStyle = '#121212';
+    for (let t = 0; t < 3; t++) {
+      ctx.beginPath();
+      ctx.moveTo(px, py - s * (1.2 - t * 0.28));
+      ctx.lineTo(px - s * (0.34 + t * 0.12), py - s * (0.55 - t * 0.24));
+      ctx.lineTo(px + s * (0.34 + t * 0.12), py - s * (0.55 - t * 0.24));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#e5e5e5';
+    ctx.fillRect(px - 2, py - s * 1.12, 3, 2);
+  }
+  pine(24, 122, 34); pine(46, 125, 44); pine(68, 121, 28);
+  pine(178, 125, 36); pine(204, 129, 46); pine(318, 122, 38);
+
+  // Iconic Nordic pixel snow chapel + lit window glow
+  const cx = 120, cy = 114;
+  ctx.fillStyle = '#141414';
+  ctx.fillRect(cx - 22, cy - 26, 44, 28);
+  // Steep snow roof
+  ctx.fillStyle = '#f5f5f5';
+  ctx.beginPath(); ctx.moveTo(cx, cy - 48); ctx.lineTo(cx - 28, cy - 24); ctx.lineTo(cx + 28, cy - 24); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.moveTo(cx, cy - 43); ctx.lineTo(cx - 23, cy - 24); ctx.lineTo(cx + 23, cy - 24); ctx.closePath(); ctx.fill();
+  // Steeple + cross
+  ctx.fillStyle = '#141414';
+  ctx.fillRect(cx - 5, cy - 66, 10, 22);
+  ctx.beginPath(); ctx.moveTo(cx, cy - 82); ctx.lineTo(cx - 7, cy - 66); ctx.lineTo(cx + 7, cy - 66); ctx.closePath(); ctx.fill();
+  // Lit white windows + glow spill on snow
+  const spill = ctx.createRadialGradient(cx, cy - 6, 2, cx, cy + 4, 34);
+  spill.addColorStop(0, 'rgba(255,255,255,0.95)');
+  spill.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = spill; ctx.beginPath(); ctx.arc(cx, cy + 2, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(cx - 13, cy - 18, 7, 10);
+  ctx.fillRect(cx + 6, cy - 18, 7, 10);
+  ctx.fillRect(cx - 3, cy - 14, 6, 16);
+
+  // Tiny pixel traveler with lantern on snow path
+  ctx.fillStyle = '#080808';
+  ctx.fillRect(154, 114, 5, 10);
+  ctx.fillRect(155, 110, 4, 4);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(161, 116, 2, 3);
+
+  // Bayer 4x4 1-bit quantization (STRICTLY 2 COLORS: #0b0b0b and #f2f0e6!)
+  const bayer = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const idx = (y * W + x) * 4;
+      const lum = d[idx] / 255;
+      const thresh = (bayer[y & 3][x & 3] + 0.5) / 16;
+      const on = lum > thresh;
+      d[idx] = on ? 242 : 11;
+      d[idx + 1] = on ? 240 : 11;
+      d[idx + 2] = on ? 230 : 11;
+      d[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Crisp 1px pixel snowflakes in the sky
+  ctx.fillStyle = '#f2f0e6';
+  let s = 1984;
+  const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 42; i++) {
+    ctx.fillRect(Math.floor(r() * W), 16 + Math.floor(r() * 94), 1, 1);
+  }
+})();
+
+// ==================== 13: DARK GOTHIC SOLSTICE NOCTURNE CANVAS ====================
+(() => {
+  const c = document.getElementById('gothicCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  let seed = 6661224;
+  const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+  ctx.fillStyle = '#040406';
+  ctx.fillRect(0, 0, W, H);
+
+  // Dramatic dark cathedral volumetric light cone descending from Gothic rose window
+  const cx = W * 0.5, ry = H * 0.34;
+  const cone = ctx.createRadialGradient(cx, ry, 10, cx, ry + 70, 320);
+  cone.addColorStop(0, 'rgba(232,229,220,0.28)');
+  cone.addColorStop(0.32, 'rgba(130,126,120,0.12)');
+  cone.addColorStop(0.65, 'rgba(90,18,25,0.06)');
+  cone.addColorStop(1, 'rgba(4,4,6,0)');
+  ctx.fillStyle = cone;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle crimson-ash abyss glow at bottom center
+  const abyss = ctx.createRadialGradient(cx, H * 0.96, 12, cx, H * 0.96, 260);
+  abyss.addColorStop(0, 'rgba(122,22,34,0.22)');
+  abyss.addColorStop(1, 'rgba(4,4,6,0)');
+  ctx.fillStyle = abyss;
+  ctx.fillRect(0, 0, W, H);
+
+  // Ornate Etched Gothic Rose Window Tracery
+  ctx.save();
+  ctx.translate(cx, ry);
+  ctx.strokeStyle = 'rgba(220,217,208,0.34)';
+  ctx.lineWidth = 1.2;
+  for (const r of [96, 86, 62, 24]) {
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 24, Math.sin(a) * 24);
+    ctx.lineTo(Math.cos(a) * 86, Math.sin(a) * 86);
+    ctx.stroke();
+    // Pointed petal trefoils
+    const mx = Math.cos(a + Math.PI / 12) * 72, my = Math.sin(a + Math.PI / 12) * 72;
+    ctx.beginPath(); ctx.arc(mx, my, 10, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Towering Gothic Pointed Arches framing left and right
+  ctx.strokeStyle = 'rgba(220,217,208,0.22)';
+  ctx.lineWidth = 1.4;
+  function arch(x, w, topY) {
+    ctx.beginPath();
+    ctx.moveTo(x - w, H);
+    ctx.lineTo(x - w, topY + 120);
+    ctx.quadraticCurveTo(x - w, topY + 28, x, topY);
+    ctx.quadraticCurveTo(x + w, topY + 28, x + w, topY + 120);
+    ctx.lineTo(x + w, H);
+    ctx.stroke();
+  }
+  arch(cx, 175, 22);
+  arch(cx, 192, 10);
+  arch(142, 92, 68);
+  arch(W - 142, 92, 68);
+
+  // Dark engraved winter thorns / dead pines in foreground shadows
+  ctx.strokeStyle = 'rgba(210,206,198,0.16)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 28; i++) {
+    const x = i < 14 ? 20 + rand() * 210 : W - 230 + rand() * 210;
+    const h = 75 + rand() * 145;
+    ctx.beginPath();
+    ctx.moveTo(x, H);
+    ctx.lineTo(x + (rand() - 0.5) * 14, H - h);
+    ctx.stroke();
+    for (let k = 0; k < 5; k++) {
+      const y = H - h * (0.25 + k * 0.16);
+      const span = (1 - k * 0.15) * 26;
+      ctx.beginPath();
+      ctx.moveTo(x - span, y + 10);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + span, y + 10);
+      ctx.stroke();
+    }
+  }
+
+  // Drifting ash / silver snow motes caught in cathedral beam
+  for (let i = 0; i < 110; i++) {
+    const sx = rand() * W, sy = rand() * H;
+    const nearBeam = Math.max(0, 1 - Math.abs(sx - cx) / 360);
+    ctx.fillStyle = `rgba(235,232,224,${(0.08 + nearBeam * 0.45 * rand()).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(sx, sy, 0.7 + rand() * 1.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Subtle engraving crosshatch / grain
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rand() - 0.5) * 16;
+    d[i] = Math.max(0, Math.min(255, d[i] + n));
+    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+  }
+  ctx.putImageData(img, 0, 0);
+})();
+</script>
+</body>
+</html>
