@@ -5,7 +5,8 @@ export type ExperienceId =
   | 'splat-noel'
   | 'silent-monolith'
   | 'winter-gazette'
-  | 'solstice-nocturne';
+  | 'solstice-nocturne'
+  | 'monolith-splat';
 
 export interface ExperienceProps {
   onBack: () => void;
@@ -92,5 +93,15 @@ export const EXPERIENCES: ExperienceMeta[] = [
     accent: '#C45562',
     previewImage: '/concepts/13-solstice-nocturne.svg',
     tags: ['Dark Gothic', 'Lantern Reveal', 'Cathedral Bell', 'Solstice Tarot'],
+  },
+  {
+    id: 'monolith-splat',
+    schemeNumber: '14',
+    title: 'MONOLITH SPLAT // NOIR 3DGS',
+    zhTitle: '银盐高斯雪国 · 黑白 3DGS',
+    tagline: '纯黑白银盐 3D 高斯泼溅悬浮教堂岛 × 正负片反相 × 吹散暴雪重组 × 拖入 .splat',
+    accent: '#F4F3EE',
+    previewImage: '/concepts/14-monolith-splat.svg',
+    tags: ['Monochrome 3DGS', 'Pos ↔ Neg Film', 'Splat Storm', 'Drop .splat'],
   },
 ];

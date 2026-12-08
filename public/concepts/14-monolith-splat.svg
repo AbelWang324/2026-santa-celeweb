@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#f4f3ee" stop-opacity="0.28" />
+      <stop offset="45%" stop-color="#9e9d97" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#050506" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="island" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4f3ee" />
+      <stop offset="52%" stop-color="#9c9b95" />
+      <stop offset="100%" stop-color="#222224" />
+    </linearGradient>
+    <linearGradient id="underside" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#58585a" />
+      <stop offset="100%" stop-color="#0e0e11" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#050506" />
+  <rect width="800" height="450" fill="url(#glow)" />
+  <!-- Volumetric silver scan ring -->
+  <ellipse cx="400" cy="242" rx="228" ry="62" fill="none" stroke="#f4f3ee" stroke-opacity="0.52" stroke-width="1.3" />
+  <ellipse cx="400" cy="242" rx="236" ry="65" fill="none" stroke="#f4f3ee" stroke-opacity="0.16" stroke-width="4" />
+  <!-- Floating monochrome snow cliff island -->
+  <polygon points="244,234 316,204 414,196 516,208 558,236 484,264 344,268" fill="url(#island)" />
+  <polygon points="244,234 344,268 484,264 558,236 498,308 408,334 322,302" fill="url(#underside)" />
+  <!-- Minimalist Nordic silver-lit spire chapel -->
+  <polygon points="384,218 404,132 424,218" fill="#f4f3ee" />
+  <polygon points="404,132 424,218 446,216 418,162" fill="#7c7b77" />
+  <rect x="398" y="182" width="4" height="22" fill="#050506" />
+  <rect x="406" y="182" width="4" height="22" fill="#050506" />
+  <!-- Alpine monochrome pines -->
+  <g fill="#dcdbd5">
+    <polygon points="312,174 294,224 330,224" />
+    <polygon points="342,162 322,222 362,222" />
+    <polygon points="468,168 450,222 486,222" />
+    <polygon points="498,184 482,226 514,226" />
+  </g>
+  <!-- Anisotropic elliptical monochrome Gaussian splat dissolution -->
+  <g fill="#f4f3ee">
+    <ellipse cx="322" cy="316" rx="7" ry="3" transform="rotate(-24 322 316)" opacity="0.78" />
+    <ellipse cx="352" cy="342" rx="9" ry="4" transform="rotate(18 352 342)" opacity="0.64" />
+    <ellipse cx="388" cy="364" rx="11" ry="4.5" transform="rotate(-12 388 364)" opacity="0.82" />
+    <ellipse cx="436" cy="354" rx="8" ry="3.5" transform="rotate(28 436 354)" opacity="0.72" />
+    <ellipse cx="478" cy="328" rx="10" ry="4" transform="rotate(-32 478 328)" opacity="0.88" />
+    <ellipse cx="524" cy="304" rx="9" ry="3.5" transform="rotate(14 524 304)" opacity="0.68" />
+    <ellipse cx="562" cy="278" rx="12" ry="4.5" transform="rotate(-18 562 278)" opacity="0.54" />
+    <ellipse cx="592" cy="316" rx="8" ry="3" transform="rotate(22 592 316)" opacity="0.46" />
+    <ellipse cx="546" cy="352" rx="7" ry="2.8" transform="rotate(-40 546 352)" opacity="0.58" />
+    <ellipse cx="458" cy="384" rx="6" ry="2.5" transform="rotate(12 458 384)" opacity="0.44" />
+    <ellipse cx="288" cy="292" rx="6" ry="2.5" transform="rotate(-15 288 292)" opacity="0.48" />
+    <ellipse cx="614" cy="256" rx="6.5" ry="2.5" transform="rotate(30 614 256)" opacity="0.4" />
+    <circle cx="512" cy="370" r="3" opacity="0.5" />
+    <circle cx="366" cy="382" r="2.6" opacity="0.42" />
+    <circle cx="628" cy="292" r="2.8" opacity="0.35" />
+  </g>
+  <!-- Crisp monochrome HUD -->
+  <text x="28" y="36" font-family="Georgia,serif" font-size="22" letter-spacing="4" fill="#f4f3ee">MONOLITH SPLAT</text>
+  <text x="28" y="54" font-family="monospace" font-size="9.5" letter-spacing="2" fill="#f4f3ee" opacity="0.58">MONOCHROME 3DGS · 120,000 SPLATS · ILFORD HP5</text>
+  <text x="546" y="34" font-family="monospace" font-size="9.5" letter-spacing="2" fill="#f4f3ee" opacity="0.72">POS / NEG · DROP .SPLAT</text>
+  <rect x="28" y="400" width="142" height="26" rx="13" fill="none" stroke="#f4f3ee" stroke-opacity="0.42" />
+  <text x="99" y="416" text-anchor="middle" font-family="monospace" font-size="9" letter-spacing="1.4" fill="#f4f3ee">[HOLD] SPLAT STORM</text>
+  <rect x="180" y="400" width="126" height="26" rx="13" fill="none" stroke="#f4f3ee" stroke-opacity="0.42" />
+  <text x="243" y="416" text-anchor="middle" font-family="monospace" font-size="9" letter-spacing="1.4" fill="#f4f3ee">[PULSE] SCAN WAVE</text>
+  <rect x="646" y="400" width="126" height="26" rx="13" fill="#f4f3ee" />
+  <text x="709" y="416" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" letter-spacing="1.4" fill="#050506">EXPORT PRINT</text>
+</svg>

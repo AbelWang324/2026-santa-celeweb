@@ -26,10 +26,10 @@ export const Hub: React.FC<HubProps> = ({ onSelect }) => {
         <section className="hub-hero">
           <p className="hub-eyebrow">CURATED DIGITAL EXHIBITION</p>
           <h1 className="hub-title">
-            Seven Distinct Worlds of <em>Christmas</em>
+            Eight Distinct Worlds of <em>Christmas</em>
           </h1>
           <p className="hub-subtitle">
-            从复古北极终端、16-bit 像素雪镇、透明掌机与 3DGS 木屋，到纯白建筑光影、黑白半调特刊与暗黑哥特圣殿——任选一个展厅进入体验。
+            从复古北极终端、16-bit 像素雪镇、透明掌机与暖冬 3DGS 木屋，到纯白建筑光影、黑白半调特刊、暗黑哥特圣殿与银盐黑白 3DGS 浮岛——任选一个展厅进入体验。
           </p>
         </section>
 
