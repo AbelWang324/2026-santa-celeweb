@@ -6,6 +6,9 @@ const Archive94Experience = lazy(() => import('./experiences/archive94'));
 const PixelExpressExperience = lazy(() => import('./experiences/pixelExpress'));
 const XmasBoy96Experience = lazy(() => import('./experiences/xmasBoy96'));
 const SplatNoelExperience = lazy(() => import('./experiences/splatNoel'));
+const SilentMonolithExperience = lazy(() => import('./experiences/silentMonolith'));
+const WinterGazetteExperience = lazy(() => import('./experiences/winterGazette'));
+const SolsticeNocturneExperience = lazy(() => import('./experiences/solsticeNocturne'));
 
 const VALID_IDS = new Set<ExperienceId>(EXPERIENCES.map((e) => e.id));
 
@@ -60,6 +63,9 @@ export const App: React.FC = () => {
       {active === 'pixel-express' && <PixelExpressExperience onBack={goHome} />}
       {active === 'xmas-boy-96' && <XmasBoy96Experience onBack={goHome} />}
       {active === 'splat-noel' && <SplatNoelExperience onBack={goHome} />}
+      {active === 'silent-monolith' && <SilentMonolithExperience onBack={goHome} />}
+      {active === 'winter-gazette' && <WinterGazetteExperience onBack={goHome} />}
+      {active === 'solstice-nocturne' && <SolsticeNocturneExperience onBack={goHome} />}
     </Suspense>
   );
 };

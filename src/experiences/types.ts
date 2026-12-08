@@ -2,7 +2,10 @@ export type ExperienceId =
   | 'archive94'
   | 'pixel-express'
   | 'xmas-boy-96'
-  | 'splat-noel';
+  | 'splat-noel'
+  | 'silent-monolith'
+  | 'winter-gazette'
+  | 'solstice-nocturne';
 
 export interface ExperienceProps {
   onBack: () => void;
@@ -45,10 +48,10 @@ export const EXPERIENCES: ExperienceMeta[] = [
     schemeNumber: '06',
     title: "XMAS BOY '96",
     zhTitle: '圣诞口袋卡带机',
-    tagline: '半透明冰晶复古掌机 × 物理拖拽插拔卡带 × 三款像素圣诞微游戏',
+    tagline: '半透明冰晶复古掌机 × 物理拖拽插拔卡带 × 四款像素圣诞微游戏',
     accent: '#E03E2D',
     previewImage: '/concepts/06-xmas-boy-96.jpg',
-    tags: ['Translucent Handheld', 'Drag Cartridge', '3 Mini-Games', '8-Bit'],
+    tags: ['Translucent Handheld', 'Drag Cartridge', '4 Mini-Games', '8-Bit'],
   },
   {
     id: 'splat-noel',
@@ -59,5 +62,35 @@ export const EXPERIENCES: ExperienceMeta[] = [
     accent: '#F5B45B',
     previewImage: '/concepts/07-splat-noel.jpg',
     tags: ['3D Gaussian Splatting', 'Solid ↔ Cloud', 'Spatial Pins', 'Drop .splat'],
+  },
+  {
+    id: 'silent-monolith',
+    schemeNumber: '10',
+    title: 'SILENT MONOLITH // 24.12',
+    zhTitle: '建筑留白雪境 · 纯白极简',
+    tagline: '纯白美术馆折纸几何雕塑 × 冬至日光超长投影 × 无色盲压电子贺卡',
+    accent: '#EAE8E1',
+    previewImage: '/concepts/10-silent-monolith.svg',
+    tags: ['Monochrome White', 'Solstice Shadow', 'Acoustic Facets', 'Blind Emboss'],
+  },
+  {
+    id: 'winter-gazette',
+    schemeNumber: '11',
+    title: 'THE WINTER GAZETTE',
+    zhTitle: '半调墨印圣诞报 · 黑白出版',
+    tagline: '先锋黑白粗网点独立艺术报 × 交互式半调放大镜 × 定制《12.24 头版》',
+    accent: '#EFECE4',
+    previewImage: '/concepts/11-winter-gazette.svg',
+    tags: ['Halftone Print', 'Dither Lens', 'Photo-to-Ink', 'Front Page PNG'],
+  },
+  {
+    id: 'solstice-nocturne',
+    schemeNumber: '13',
+    title: 'SOLSTICE NOCTURNE',
+    zhTitle: '哥特冬至圣殿 · 暗黑风',
+    tagline: '暗黑蚀刻哥特玫瑰花窗 × 光标提灯照亮雪林 × 午夜钟声与冬至塔罗签',
+    accent: '#C45562',
+    previewImage: '/concepts/13-solstice-nocturne.svg',
+    tags: ['Dark Gothic', 'Lantern Reveal', 'Cathedral Bell', 'Solstice Tarot'],
   },
 ];

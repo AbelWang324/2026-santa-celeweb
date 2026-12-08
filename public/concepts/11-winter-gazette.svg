@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <pattern id="hd" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="2.3" fill="#111111" />
+    </pattern>
+    <pattern id="hm" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.65" fill="#111111" />
+    </pattern>
+    <pattern id="hf" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1.05" fill="#111111" />
+    </pattern>
+    <pattern id="hl" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="6" cy="6" r="4" fill="#111111" />
+    </pattern>
+    <clipPath id="lens">
+      <circle cx="352" cy="218" r="58" />
+    </clipPath>
+  </defs>
+  <rect width="800" height="450" fill="#efece4" />
+  <line x1="28" y1="36" x2="772" y2="36" stroke="#111" stroke-width="1.2" />
+  <text x="28" y="28" font-family="monospace" font-size="10" letter-spacing="2" fill="#111">EDITION NO. 24 · MIDNIGHT PRESS</text>
+  <text x="536" y="28" font-family="monospace" font-size="10" letter-spacing="2" fill="#111">HALFTONE · TYPESETTER</text>
+  <text x="400" y="84" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="700" letter-spacing="4" fill="#111">THE WINTER GAZETTE</text>
+  <line x1="28" y1="98" x2="772" y2="98" stroke="#111" stroke-width="2" />
+  <line x1="28" y1="103" x2="772" y2="103" stroke="#111" stroke-width="1" />
+  <g transform="translate(28, 120)">
+    <rect width="430" height="302" fill="#efece4" stroke="#111" stroke-width="1.5" />
+    <rect width="430" height="118" fill="url(#hd)" />
+    <rect y="118" width="430" height="64" fill="url(#hm)" />
+    <rect y="182" width="430" height="52" fill="url(#hf)" />
+    <path d="M120 44 A20 20 0 1 0 138 70 A15 15 0 1 1 120 44 Z" fill="#efece4" />
+    <path d="M0 246 Q140 212 270 238 T430 226 V302 H0 Z" fill="#efece4" stroke="#111" stroke-width="1.5" />
+    <polygon points="52,118 20,242 84,242" fill="#111" />
+    <polygon points="374,120 342,238 406,238" fill="#111" />
+    <g fill="#111" transform="translate(132, 130)">
+      <path d="M12 68 Q34 52 72 54 L90 28 L106 23 L103 34 L88 46 L82 68 L84 114 L75 114 L71 78 L34 78 L27 114 L18 114 L22 79 L8 75 Z" />
+      <path d="M92 26 L80 4 M88 17 L72 14 M96 24 L112 2 M103 14 L118 10" stroke="#111" stroke-width="2.8" fill="none" stroke-linecap="round" />
+    </g>
+    <rect x="12" y="12" width="136" height="20" fill="#111" />
+    <text x="80" y="25" text-anchor="middle" font-family="monospace" font-size="9" letter-spacing="1.5" fill="#efece4">HALFTONE LENS 45°</text>
+  </g>
+  <g clip-path="url(#lens)">
+    <rect x="290" y="156" width="124" height="124" fill="#efece4" />
+    <rect x="290" y="156" width="124" height="124" fill="url(#hl)" />
+  </g>
+  <circle cx="352" cy="218" r="58" fill="none" stroke="#111" stroke-width="2.4" />
+  <circle cx="352" cy="218" r="64" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="4 4" />
+  <line x1="482" y1="120" x2="482" y2="422" stroke="#111" stroke-width="1.2" />
+  <text x="504" y="138" font-family="monospace" font-size="10" letter-spacing="2" fill="#111">VOL. XXVI · MONO ISSUE</text>
+  <text x="504" y="180" font-family="Georgia,serif" font-size="30" font-weight="700" fill="#111">SILENT NIGHT</text>
+  <text x="504" y="214" font-family="Georgia,serif" font-size="30" font-weight="700" fill="#111">IN BLACK INK</text>
+  <line x1="504" y1="236" x2="772" y2="236" stroke="#111" />
+  <text x="504" y="262" font-family="monospace" font-size="11" fill="#111">01 SNOWFALL DITHER ........ P.01</text>
+  <text x="504" y="292" font-family="monospace" font-size="11" fill="#111">02 MIDNIGHT EDITION ....... P.04</text>
+  <text x="504" y="322" font-family="monospace" font-size="11" fill="#111">03 CUSTOM FRONT PAGE ...... P.08</text>
+  <rect x="504" y="378" width="268" height="42" fill="#111" />
+  <text x="524" y="403" font-family="monospace" font-size="11" letter-spacing="2" fill="#efece4">SET YOUR FRONT PAGE</text>
+  <text x="742" y="404" font-family="monospace" font-size="14" fill="#efece4">→</text>
+</svg>

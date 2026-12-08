@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <radialGradient id="beam" cx="50%" cy="34%" r="58%">
+      <stop offset="0%" stop-color="#e8e5dc" stop-opacity="0.34" />
+      <stop offset="34%" stop-color="#8b867e" stop-opacity="0.14" />
+      <stop offset="68%" stop-color="#5a1219" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#040406" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="abyss" cx="50%" cy="100%" r="42%">
+      <stop offset="0%" stop-color="#7a1622" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#040406" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="#040406" />
+  <rect width="800" height="450" fill="url(#beam)" />
+  <rect width="800" height="450" fill="url(#abyss)" />
+  <g transform="translate(400, 152)" stroke="#dcd9d0" stroke-opacity="0.36" fill="none" stroke-width="1.2">
+    <circle r="96" /><circle r="86" /><circle r="60" /><circle r="24" />
+    <line x1="-86" y1="0" x2="86" y2="0" />
+    <line x1="0" y1="-86" x2="0" y2="86" />
+    <line x1="-61" y1="-61" x2="61" y2="61" />
+    <line x1="61" y1="-61" x2="-61" y2="61" />
+    <line x1="-74" y1="-43" x2="74" y2="43" />
+    <line x1="74" y1="-43" x2="-74" y2="43" />
+    <line x1="-43" y1="-74" x2="43" y2="74" />
+    <line x1="43" y1="-74" x2="-43" y2="74" />
+  </g>
+  <g stroke="#dcd9d0" stroke-opacity="0.24" fill="none" stroke-width="1.5">
+    <path d="M235 450 V142 Q235 50 400 22 Q565 50 565 142 V450" />
+    <path d="M220 450 V134 Q220 34 400 10 Q580 34 580 134 V450" />
+    <path d="M40 450 V188 Q40 102 126 74 Q212 102 212 188 V450" />
+    <path d="M588 450 V188 Q588 102 674 74 Q760 102 760 188 V450" />
+  </g>
+  <text x="400" y="220" text-anchor="middle" font-family="monospace" font-size="10" letter-spacing="4" fill="#dcd9d0" opacity="0.66">✦ THE DARK SOLSTICE SANCTUM ✦</text>
+  <text x="400" y="268" text-anchor="middle" font-family="Georgia,serif" font-size="48" letter-spacing="12" fill="#f0ede6">NOCTURNE</text>
+  <text x="400" y="298" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="14" letter-spacing="2" fill="#dcd9d0" opacity="0.68">Illuminate the etched winter forest · Draw the Solstice Tarot</text>
+  <text x="28" y="34" font-family="monospace" font-size="10" letter-spacing="3" fill="#dcd9d0" opacity="0.6">XII · XXIV · MMXXVI</text>
+  <rect x="572" y="394" width="198" height="32" fill="#060609" fill-opacity="0.82" stroke="#dcd9d0" stroke-opacity="0.4" />
+  <text x="671" y="414" text-anchor="middle" font-family="monospace" font-size="10" letter-spacing="2" fill="#ece9e0">DRAW SOLSTICE TAROT</text>
+</svg>

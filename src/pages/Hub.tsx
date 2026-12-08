@@ -18,7 +18,7 @@ export const Hub: React.FC<HubProps> = ({ onSelect }) => {
         </div>
         <div className="hub-meta">
           <Sparkles size={14} />
-          <span>4 INTERACTIVE WEB PROTOTYPES · 2026</span>
+          <span>{EXPERIENCES.length} INTERACTIVE WEB PROTOTYPES · 2026</span>
         </div>
       </header>
 
@@ -26,10 +26,10 @@ export const Hub: React.FC<HubProps> = ({ onSelect }) => {
         <section className="hub-hero">
           <p className="hub-eyebrow">CURATED DIGITAL EXHIBITION</p>
           <h1 className="hub-title">
-            Four Distinct Worlds of <em>Christmas</em>
+            Seven Distinct Worlds of <em>Christmas</em>
           </h1>
           <p className="hub-subtitle">
-            从博朗工业复古雷达、16-bit 落雪像素电车、可插拔透明掌机到 3D 高斯泼溅冬夜木屋——任选一个展厅进入体验。
+            从复古北极终端、16-bit 像素雪镇、透明掌机与 3DGS 木屋，到纯白建筑光影、黑白半调特刊与暗黑哥特圣殿——任选一个展厅进入体验。
           </p>
         </section>
 
