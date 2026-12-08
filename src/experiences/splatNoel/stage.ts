@@ -55,7 +55,7 @@ export class Stage {
   height = 1;
   isCabin = true;
   time = 0;
-  amount = 0.08;
+  amount = 0;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly resolution = new THREE.Vector2();

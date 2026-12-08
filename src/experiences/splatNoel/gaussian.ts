@@ -17,11 +17,55 @@ const vertexShader = /* glsl */ `
   uniform float uIntro;
   uniform float uCabin;
   in float aIndex;
-  out vec2 vUv;
-  out vec4 vColor;
+  out vec2 vDelta;
+  flat out vec4 vConicOpacity;
+  flat out vec3 vRgb;
 
-  vec3 rotateQuaternion(vec3 value, vec4 q) {
-    return value + 2.0 * cross(q.xyz, cross(q.xyz, value) + q.w * value);
+  mat3 quatToMat3(vec4 q) {
+    float x = q.x, y = q.y, z = q.z, w = q.w;
+    float xx = x * x, yy = y * y, zz = z * z;
+    float xy = x * y, xz = x * z, yz = y * z;
+    float wx = w * x, wy = w * y, wz = w * z;
+    return mat3(
+      1.0 - 2.0 * (yy + zz), 2.0 * (xy + wz),       2.0 * (xz - wy),
+      2.0 * (xy - wz),       1.0 - 2.0 * (xx + zz), 2.0 * (yz + wx),
+      2.0 * (xz + wy),       2.0 * (yz - wx),       1.0 - 2.0 * (xx + yy)
+    );
+  }
+
+  // Kerbl et al. (2023) & Zwicker EWA 2D covariance projection (compute_cov.glsl)
+  vec3 computeCov2D(vec3 viewPos, float focalX, float focalY, float tanFovX, float tanFovY, mat3 cov3D, mat4 viewMatrix) {
+    vec3 t = viewPos;
+    float limx = 1.3 * tanFovX;
+    float limy = 1.3 * tanFovY;
+    float txtz = t.x / t.z;
+    float tytz = t.y / t.z;
+    t.x = clamp(txtz, -limx, limx) * t.z;
+    t.y = clamp(tytz, -limy, limy) * t.z;
+
+    mat3 J = mat3(
+      focalX / t.z, 0.0, -(focalX * t.x) / (t.z * t.z),
+      0.0, focalY / t.z, -(focalY * t.y) / (t.z * t.z),
+      0.0, 0.0, 0.0
+    );
+    mat3 W = transpose(mat3(viewMatrix));
+    mat3 T = W * J;
+    mat3 cov = transpose(T) * cov3D * T;
+    cov[0][0] += 0.3;
+    cov[1][1] += 0.3;
+    return vec3(cov[0][0], cov[0][1], cov[1][1]);
+  }
+
+  // Conservative tight splat extent (tight-splat-bounds.glsl)
+  vec2 conservativeExtent(vec3 conic, float opacity, float legacyRadius) {
+    float ac = conic.x * conic.z;
+    float det = ac - conic.y * conic.y;
+    if (!(det > max(1e-20, 0.001 * ac))) return vec2(legacyRadius);
+    vec2 variance = vec2(conic.z, conic.x) / det;
+    if (any(lessThanEqual(variance, vec2(0.0)))) return vec2(legacyRadius);
+    float support = max(0.0, 2.0 * log(max(opacity, 0.005) / 0.005)) * 1.02;
+    vec2 padded = ceil(sqrt(variance * support)) + vec2(2.0);
+    return min(vec2(legacyRadius), padded);
   }
 
   void main() {
@@ -29,13 +73,12 @@ const vertexShader = /* glsl */ `
     ivec2 texel = ivec2(index % uTextureWidth, index / uTextureWidth);
     vec4 source = texelFetch(uPosition, texel, 0);
     vec4 shape = texelFetch(uScale, texel, 0);
+    vec4 rawColor = texelFetch(uColor, texel, 0);
     vec3 point = source.xyz;
     float kind = source.w;
     float phase = shape.w * 6.2831853;
     float flicker = 1.0;
     float effectScale = 1.0;
-    vUv = position.xy;
-    vColor = texelFetch(uColor, texel, 0);
 
     if (kind == 1.0) {
       point += vec3(sin(phase + uTime * 0.44), cos(phase + uTime * 0.66), sin(phase + uTime * 0.34)) * 0.084;
@@ -72,55 +115,80 @@ const vertexShader = /* glsl */ `
     point += uCloud * uCloud * vec3(sin(phase + uTime * 0.84), cos(phase - uTime * 0.51), sin(phase + uTime * 0.46)) * 0.32;
 
     vec4 viewPoint = modelViewMatrix * vec4(point, 1.0);
+    if (viewPoint.z > -0.15) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
     vec4 clip = projectionMatrix * viewPoint;
-    if (clip.w < 0.055 || abs(clip.x) > clip.w * 1.65 || abs(clip.y) > clip.w * 1.65) {
+    if (clip.w < 0.055 || abs(clip.x) > clip.w * 1.35 || abs(clip.y) > clip.w * 1.35) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
 
-    // Project the three principal axes of the 3D covariance through the perspective Jacobian.
-    // dot(row, row) gives the diagonal of the resulting screen covariance.
     vec4 orientation = texelFetch(uRotation, texel, 0);
     float bloom = 1.0 + 1.15 * sin(uCloud * 3.14159265);
     float fine = mix(1.0, 0.47, smoothstep(0.58, 1.0, uCloud));
     vec3 radii = shape.xyz * bloom * fine * effectScale;
-    vec3 u = mat3(modelViewMatrix) * rotateQuaternion(vec3(radii.x, 0.0, 0.0), orientation);
-    vec3 v = mat3(modelViewMatrix) * rotateQuaternion(vec3(0.0, radii.y, 0.0), orientation);
-    vec3 w = mat3(modelViewMatrix) * rotateQuaternion(vec3(0.0, 0.0, radii.z), orientation);
-    vec2 focal = vec2(projectionMatrix[0][0], projectionMatrix[1][1]) * uViewport * 0.5;
-    vec2 perspective = clamp(viewPoint.xy / clip.w, vec2(-2.0), vec2(2.0));
-    vec3 projectX = (vec3(u.x, v.x, w.x) + perspective.x * vec3(u.z, v.z, w.z)) * focal.x / clip.w;
-    vec3 projectY = (vec3(u.y, v.y, w.y) + perspective.y * vec3(u.z, v.z, w.z)) * focal.y / clip.w;
-    float xx = dot(projectX, projectX) + 0.18;
-    float xy = dot(projectX, projectY);
-    float yy = dot(projectY, projectY) + 0.18;
-    float halfTrace = (xx + yy) * 0.5;
-    float delta = length(vec2((xx - yy) * 0.5, xy));
-    float major = halfTrace + delta;
-    float minor = max(0.18, halfTrace - delta);
-    vec2 eigen = vec2(xy, major - xx);
-    vec2 axis = dot(eigen, eigen) > 0.000001 ? normalize(eigen) : vec2(1.0, 0.0);
-    vec2 pixelOffset = axis * position.x * min(128.0, sqrt(major) * 2.12132)
-      + vec2(-axis.y, axis.x) * position.y * min(128.0, sqrt(minor) * 2.12132);
-    gl_Position = clip + vec4(pixelOffset * 2.0 * clip.w / uViewport, 0.0, 0.0);
 
-    if (uCabin > 0.5) {
-      vColor.rgb = mix(vColor.rgb, mix(vec3(0.57, 0.37, 0.23), vec3(1.0, 0.83, 0.55), grain), uCloud * 0.57);
+    mat3 R = quatToMat3(orientation);
+    mat3 M = mat3(R[0] * radii.x, R[1] * radii.y, R[2] * radii.z);
+    mat3 cov3D = M * transpose(M);
+
+    float tanFovX = 1.0 / projectionMatrix[0][0];
+    float tanFovY = 1.0 / projectionMatrix[1][1];
+    float focalX = uViewport.x * 0.5 * projectionMatrix[0][0];
+    float focalY = uViewport.y * 0.5 * projectionMatrix[1][1];
+    vec3 cov = computeCov2D(viewPoint.xyz, focalX, focalY, tanFovX, tanFovY, cov3D, modelViewMatrix);
+
+    float det = cov.x * cov.z - cov.y * cov.y;
+    if (det <= 1e-8) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
     }
-    vColor.a *= flicker * mix(0.28 + grain * 0.48, 1.0, uIntro) * (1.0 - uCloud * 0.56);
+    vec3 conic = vec3(cov.z, -cov.y, cov.x) / det;
+
+    float opacity = rawColor.a * flicker * mix(0.28 + grain * 0.48, 1.0, uIntro) * (1.0 - uCloud * 0.56);
+    if (opacity < 0.004) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+
+    float mid = 0.5 * (cov.x + cov.z);
+    float disc = sqrt(max(0.1, mid * mid - det));
+    float lambda1 = mid + disc;
+    float lambda2 = mid - disc;
+    float radius = min(140.0, ceil(3.0 * sqrt(max(lambda1, lambda2))));
+    vec2 extent = conservativeExtent(conic, opacity, radius);
+
+    vec2 delta = extent * position.xy;
+    gl_Position = clip + vec4(delta * 2.0 * clip.w / uViewport, 0.0, 0.0);
+
+    vec3 rgb = rawColor.rgb;
+    if (uCabin > 0.5) {
+      rgb = mix(rgb, mix(vec3(0.57, 0.37, 0.23), vec3(1.0, 0.83, 0.55), grain), uCloud * 0.57);
+    }
+    vRgb = rgb;
+    vConicOpacity = vec4(conic, opacity);
+    vDelta = delta;
   }
 `;
 
 const fragmentShader = /* glsl */ `
-  in vec2 vUv;
-  in vec4 vColor;
+  in vec2 vDelta;
+  flat in vec4 vConicOpacity;
+  flat in vec3 vRgb;
   out vec4 outColor;
   void main() {
-    float distance2 = dot(vUv, vUv);
-    float gaussian = exp(-0.5 * dot(vUv, vUv) * 4.5);
-    float alpha = gaussian * (1.0 - smoothstep(0.68, 1.0, distance2)) * vColor.a;
+    // Exact EWA conic resampling (cf. Zwicker et al. 2001 & splat-frag.glsl)
+    float power = -0.5 * (vConicOpacity.x * vDelta.x * vDelta.x + vConicOpacity.z * vDelta.y * vDelta.y)
+                  - vConicOpacity.y * vDelta.x * vDelta.y;
+    if (power > 0.0) discard;
+    if (power < -6.0 && vConicOpacity.w <= 1.0) discard;
+
+    float alpha = min(0.99, vConicOpacity.w * exp(power));
     if (alpha < 0.004) discard;
-    outColor = vec4(vColor.rgb, alpha);
+    // Premultiplied alpha compositing matching production 3DGS
+    outColor = vec4(vRgb * alpha, alpha);
   }
 `;
 
@@ -163,6 +231,13 @@ export class GaussianLayer {
       vertexShader,
       fragmentShader,
       transparent: true,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+      blendEquationAlpha: THREE.AddEquation,
+      blendSrcAlpha: THREE.OneFactor,
+      blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
       depthWrite: false,
       depthTest: false,
       toneMapped: false,

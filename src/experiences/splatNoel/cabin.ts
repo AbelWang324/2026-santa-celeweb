@@ -102,19 +102,19 @@ class Cabin {
       const faceCount = Math.max(2, Math.round(count * size[u] * size[v] / area));
       const across = Math.max(1, Math.round(Math.sqrt(faceCount * size[u] / size[v])));
       const down = Math.ceil(faceCount / across);
-      const sigma = Math.sqrt(size[u] * size[v] / faceCount) * 0.62;
+      const sigma = Math.sqrt(size[u] * size[v] / faceCount) * 0.78;
       const rotation: Rotation = axis === 0 ? [0, Math.SQRT1_2, 0, Math.SQRT1_2]
         : axis === 1 ? [Math.SQRT1_2, 0, 0, Math.SQRT1_2] : upright;
       const radii: Vec3 = surface === 'wood' && axis !== 0
-        ? [sigma * 1.43, sigma * 0.72, sigma * 0.19] : [sigma, sigma * 0.94, sigma * 0.22];
+        ? [sigma * 1.32, sigma * 0.86, sigma * 0.22] : [sigma * 1.02, sigma * 0.98, sigma * 0.22];
       for (const sign of [-1, 1]) {
         const normal: Vec3 = [0, 0, 0];
         normal[axis] = sign;
         const worldNormal: Vec3 = this.turn ? [normal[2], normal[1], -normal[0]] : normal;
         for (let i = 0; i < across * down; i++) {
           const point = [...center] as Vec3;
-          const du = ((i % across + this.range(0.05, 0.95)) / across - 0.5) * size[u];
-          const dv = ((Math.floor(i / across) + this.range(0.05, 0.95)) / down - 0.5) * size[v];
+          const du = ((i % across + this.range(0.18, 0.82)) / across - 0.5) * size[u];
+          const dv = ((Math.floor(i / across) + this.range(0.18, 0.82)) / down - 0.5) * size[v];
           const rim = Math.max(0, bevel - Math.min(size[u] / 2 - Math.abs(du), size[v] / 2 - Math.abs(dv)));
           point[axis] += sign * (size[axis] * 0.5 - rim * 0.65 + this.range(-0.005, 0.005));
           point[u] += du;
@@ -127,7 +127,7 @@ class Cabin {
   }
 
   ellipsoid(center: Vec3, size: Vec3, color: Vec3, count: number, surface: Surface = 'plain') {
-    const sigma = Math.sqrt((size[0] * size[1] + size[0] * size[2] + size[1] * size[2]) * 4 / count) * 0.76;
+    const sigma = Math.sqrt((size[0] * size[1] + size[0] * size[2] + size[1] * size[2]) * 4 / count) * 0.90;
     for (let i = 0; i < count; i++) {
       const y = 1 - 2 * (i + this.random() * 0.65) / count;
       const angle = i * 2.39996323;
@@ -145,7 +145,7 @@ class Cabin {
   cylinder(center: Vec3, radius: number, height: number, color: Vec3, count: number,
     profile = (_height: number) => 1, surface: Surface = 'plain', lid = true) {
     const sides = Math.floor(count * (lid ? 0.73 : 1));
-    const sigma = Math.sqrt(TAU * radius * height / sides) * 0.69;
+    const sigma = Math.sqrt(TAU * radius * height / sides) * 0.84;
     for (let i = 0; i < sides; i++) {
       const h = (i + this.random()) / sides;
       const angle = i * 2.39996323;
